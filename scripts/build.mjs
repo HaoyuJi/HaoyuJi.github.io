@@ -117,7 +117,7 @@ function record(lang) {
   return `<section id="record" class="record"><div class="container"><div class="section-head"><h2>${zh(lang,'学术履历','Academic record')}</h2></div><div class="record-list">
   ${['projects','patents','awards','conferences','service'].map(id => {
     const s=profile.sections.find(item => item.id === id);
-    return `<details id="${id}" class="record-group"><summary>${icon(icons[id])}<span>${html(s.title[lang])}</span><small>${s.items.length}</small>${icon('plus')}</summary><ul>${s.items.map(i=>`<li><h3>${html(i.title[lang])}</h3>${i.meta[lang] ? '<p class="record-meta">'+html(i.meta[lang])+'</p>' : ''}${i.detail[lang] ? '<p>'+html(i.detail[lang])+'</p>' : ''}</li>`).join('')}</ul></details>`;
+    return `<details id="${id}" class="record-group"><summary>${icon(icons[id])}<span>${html(s.title[lang])}</span><small>${s.items.length}</small>${icon('plus')}</summary><ul>${s.items.map(i=>`<li><h3>${html(i.title[lang])}</h3>${i.meta[lang] ? '<p class="record-meta">'+html(i.meta[lang])+'</p>' : ''}${i.detail[lang] ? '<p>'+html(i.detail[lang])+'</p>' : ''}${(i.posters || []).map(id => `<p><a href="${rel(homePath(lang),paperPath(lang,id))}">${html(papers.find(p => p.id === id).title)}</a></p>`).join('')}</li>`).join('')}</ul></details>`;
   }).join('')}</div></div></section>`;
 }
 function detail(p,lang,file) {
@@ -144,14 +144,21 @@ function detail(p,lang,file) {
     <section class="citation" id="citation"><h2>${zh(lang,'引用','Citation')}</h2><p>${html(cite)} ${p.doi ? ext('https://doi.org/'+p.doi,p.doi) : ''}</p><a class="bib-download" download="${p.id}.bib" href="${rel(file,'papers/'+p.id+'/citation.bib')}">${icon('file')}${zh(lang,'下载 BibTeX','Download BibTeX')}</a></section>
     <a class="back-link" href="${home}#all">${icon('book')}${zh(lang,'全部论文','All publications')}</a></article>`;
 }
+const publicUrl = file => siteURL + file.replace(/index\.html$/, '');
 function page(lang,file,body,p) {
   const twin = p ? paperPath(otherLanguage(lang),p.id) : homePath(otherLanguage(lang));
-  const title = p ? p.title + ' | Haoyu Ji' : zh(lang,'吉昊宇 · 学术主页','Haoyu Ji · Academic profile');
-  const description = p ? localized(p,lang,'abstract') : profile.bio[lang];
+  const title = p ? p.title + ' | Haoyu Ji' : zh(lang,'吉昊宇（Haoyu Ji）｜哈尔滨工业大学（深圳）','Haoyu Ji (吉昊宇) | Harbin Institute of Technology, Shenzhen');
+  const description = p ? localized(p,lang,'abstract') : zh(lang,'吉昊宇（Haoyu Ji），哈尔滨工业大学（深圳）机械工程博士研究生。研究计算机视觉、人体行为分析与时序动作分割。','Haoyu Ji (吉昊宇) is a PhD student in Mechanical Engineering at Harbin Institute of Technology, Shenzhen, researching computer vision, human behavior analysis and temporal action segmentation.');
+  const person = {'@context':'https://schema.org','@type':'ProfilePage',url:publicUrl(file),mainEntity:{
+    '@type':'Person','@id':siteURL+'#person',name:profile.name[lang],alternateName:profile.name[otherLanguage(lang)],
+    affiliation:{'@type':'CollegeOrUniversity',name:profile.affiliation[lang]},url:siteURL,
+    sameAs:[profile.orcid,profile.scholar,profile.dblp,profile.github,profile.openreview]
+  }};
   return `<!doctype html>
 <html lang="${lang==='zh'?'zh-CN':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${html(title)}</title>
 <meta name="description" content="${html(description)}"><meta name="theme-color" content="#f3f6f4"><meta property="og:title" content="${html(title)}"><meta property="og:description" content="${html(description)}"><meta property="og:image" content="${siteURL + (p ? figures[p.id].image : interactionImage)}">
-<link rel="canonical" href="${siteURL+file.replace(/index\.html$/,'')}"><link rel="alternate" hreflang="${lang==='zh'?'en':'zh-CN'}" href="${siteURL+twin.replace(/index\.html$/,'')}">
+<link rel="canonical" href="${publicUrl(file)}"><link rel="alternate" hreflang="${lang==='zh'?'zh-CN':'en'}" href="${publicUrl(file)}"><link rel="alternate" hreflang="${lang==='zh'?'en':'zh-CN'}" href="${publicUrl(twin)}">
+${p ? '' : '<script type="application/ld+json">'+JSON.stringify(person).replace(/</g,'\\u003c')+'</script>'}
 <link rel="icon" href="${rel(file,'assets/images/monogram.svg')}"><link rel="stylesheet" href="${rel(file,'assets/styles/site.css')}"><script defer src="${rel(file,'assets/js/site.js')}"></script>
 </head><body><a class="skip" href="#main">${zh(lang,'跳到正文','Skip to content')}</a>${topbar(lang,file,twin,!p)}<main id="main">${body}</main>
 <footer><div class="container foot"><span>© Haoyu Ji</span><span>${html(profile.affiliation[lang])}</span><a href="#main">${zh(lang,'回到顶部','Back to top')}</a></div></footer></body></html>`;
@@ -186,5 +193,8 @@ for (const lang of ['zh','en']) {
     await save(file, page(lang,file,detail(p,lang,file),p));
   }
 }
+const pages = ['zh','en'].flatMap(lang => [homePath(lang), ...papers.map(p => paperPath(lang,p.id))]);
+await save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.map(file => '<url><loc>'+html(publicUrl(file))+'</loc></url>').join('\n')+'\n</urlset>\n');
+await save('robots.txt','User-agent: *\nAllow: /\nSitemap: '+siteURL+'sitemap.xml\n');
 await save('.nojekyll','');
 console.log('Built both homepages and '+papers.length*2+' paper pages in public/.');

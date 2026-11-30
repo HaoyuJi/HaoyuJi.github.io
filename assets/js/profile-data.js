@@ -129,6 +129,10 @@
   const iciraSession = "Pattern Analysis and Machine Intelligence: Vision, Language, Multimodal Learning, and Applications";
 
   const conferences = [
+    entry("IEEE/RSJ 智能机器人与系统国际会议（IROS）", "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+      "2026 · 美国匹兹堡 · 参会", "2026 · Pittsburgh, USA · Attendee"),
+    { ...entry("IEEE/CVF 计算机视觉与模式识别会议（CVPR）", "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+      "2026 · 美国丹佛 · 两项海报报告", "2026 · Denver, USA · Two poster presentations"), posters: ["lady", "spectral-scalpel"] },
     entry("欧洲计算机视觉会议（ECCV）", "European Conference on Computer Vision (ECCV)",
       "2026 · 瑞典马尔默 · 海报报告", "2026 · Malmö, Sweden · Poster",
       "PhysFlowNet: Learning Canonical Latent Manifolds via Spatio-Spectral Physics Priors for Underwater Object Detection",
@@ -175,16 +179,16 @@
           { label: bilingual("硕士排名", "Master’s rank"), value: "3/124" },
           { label: bilingual("博士排名", "Doctoral rank"), value: "1/13" }
         ],
-        honors: bilingual("入选 2025 年度中国科协青年科技人才培育工程博士生专项计划，获硕士研究生国家奖学金。",
-          "Selected for the China Association for Science and Technology’s 2025 doctoral training program for young researchers. Awarded the National Scholarship for master’s students.")
+        honors: bilingual("入选 2025 年度中国科协青年科技人才培育工程博士生专项计划，获研究生国家奖学金、比亚迪奖学金。",
+          "Selected for the China Association for Science and Technology’s 2025 doctoral training program for young researchers. Received the National Graduate Scholarship and the BYD Scholarship.")
       },
       {
         school: bilingual("中国海洋大学", "Ocean University of China"),
         period: bilingual("2018.09 – 2022.06", "Sep 2018 – Jun 2022"),
         program: bilingual("机械设计制造及其自动化 · 本科", "Mechanical Design, Manufacturing and Automation · Bachelor’s degree"),
         ranks: [{ label: bilingual("本科排名", "Undergraduate rank"), value: "1/68" }],
-        honors: bilingual("获中国海洋大学荣誉学士、山东省优秀毕业生、优秀毕业论文，两次获国家奖学金。",
-          "Graduated with honors and was named an Outstanding Graduate of Shandong Province. Received an Outstanding Undergraduate Thesis award and two National Scholarships.")
+        honors: bilingual("入选中国海洋大学首届荣誉学士，获山东省优秀毕业生称号、中国海洋大学优秀毕业论文奖、两次国家奖学金及青岛双瑞奖学金。",
+          "Selected for Ocean University of China’s inaugural cohort of honors bachelor’s degree recipients and named an Outstanding Graduate of Shandong Province. Received the university’s Outstanding Undergraduate Thesis Award, two National Scholarships and the Qingdao SunRui Scholarship.")
       }
     ],
     bio: bilingual(
