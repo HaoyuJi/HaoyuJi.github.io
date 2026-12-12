@@ -57,7 +57,7 @@ export function searchMetadata({lang, url, twin, siteURL, profile, paper, image,
   return `<title>${html(title)}</title>
 <meta name="description" content="${html(description)}">
 <meta name="author" content="${html(zh ? siteName : 'Haoyu Ji')}">
-<meta name="theme-color" content="#071620">
+<meta name="theme-color" content="#08161c">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="zh-CN" href="${zh?url:twin}">
 <link rel="alternate" hreflang="en" href="${zh?twin:url}">

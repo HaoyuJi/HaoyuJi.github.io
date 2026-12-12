@@ -25,7 +25,7 @@ for (const asset of ['styles/site.css', 'styles/paper-detail.css', 'js/site.js',
   versions.set(file, createHash('sha256').update(contents).digest('hex').slice(0, 10));
 }
 const strideImage = 'assets/images/stride.webp';
-const interactionImage = 'assets/images/interaction-sequence.webp';
+const interactionImage = 'assets/images/duet.jpg';
 const selected = ['lady', 'spectral-scalpel', 'lasau', 'relational-graph', 'snippet-transformer', 'physflownet', 'topology-motion'];
 const traces = {};
 for (const id of selected) {
@@ -105,9 +105,11 @@ function hero(lang, file) {
     <div class="container hero-grid">
       <div class="intro">
         <div class="identity">
-          <img class="portrait" width="105" height="126" src="${rel(file,'assets/images/haoyu-ji.webp')}" alt="${html(profile.name[lang])}">
+          <div class="portrait-frame">
+            <img class="portrait" width="105" height="126" src="${rel(file,'assets/images/haoyu-ji.webp')}" alt="${html(profile.name[lang])}">
+          </div>
           <div>
-            <h1>${profile.name[lang]} <i lang="${lang === 'zh' ? 'en' : 'zh-CN'}">${profile.name[otherLanguage(lang)]}</i></h1>
+            <h1><span>${profile.name[lang]}</span> <i lang="${lang === 'zh' ? 'en' : 'zh-CN'}">${profile.name[otherLanguage(lang)]}</i></h1>
             <div class="position">${profile.role[lang]}</div>
             <div class="institution">${profile.affiliation[lang]}</div>
           </div>
@@ -129,22 +131,25 @@ function hero(lang, file) {
         </div>
       </div>
       <figure class="hero-figure">
-        <div class="study at-rest">
+        <div class="study paired at-rest">
           <div class="stage-art">
-            <div class="stride">
-              <picture><source media="(max-width:600px)" srcset="${rel(file,'assets/images/field-small.webp')}">
-                <img src="${rel(file,'assets/images/field.webp')}" srcset="${rel(file,'assets/images/field-small.webp')} 1000w, ${rel(file,'assets/images/field.webp')} 1680w" sizes="(max-width:920px) 96vw, (max-width:1400px) 55vw, 710px"
-                  fetchpriority="high" width="1000" height="550" alt="${zh(lang,'步态示意图。五个人体姿态展示从行走到奔跑的动作阶段，亮点标示关节。','Illustrative gait sequence from walking to running, with markers at the joints.')}">
-              </picture>
+            <div class="interaction">
+              <canvas class="duet" width="1000" height="550" role="img" aria-label="${zh(lang,'研究者举起泡泡棒吹出泡泡，儿童伸手触碰。下方色带表示四个动作阶段。','A researcher raises a wand and blows bubbles. A child reaches out to touch them. Four segments on the timeline show the stages.')}"></canvas>
+              <img hidden data-src="${rel(file,interactionImage)}" width="1500" height="825" alt="${zh(lang,'研究者和儿童玩泡泡的动作序列','Sequence of a researcher and child playing with bubbles')}">
+              <noscript><style>.interaction canvas,.study .study-controls[hidden]{display:none!important}.hero *,.hero *::before,.highlights-inner{animation:none!important}</style><img src="${rel(file,interactionImage)}" width="1500" height="825" alt="${zh(lang,'研究者吹出泡泡，儿童伸手触碰。','A child reaches for bubbles blown by a researcher.')}"></noscript>
+            </div>
+            <div class="stride" hidden>
+              <template>
+                <picture>
+                  <source media="(max-width:600px)" srcset="${rel(file,'assets/images/field-small.webp')}">
+                  <img src="${rel(file,'assets/images/field.webp')}" srcset="${rel(file,'assets/images/field-small.webp')} 1000w, ${rel(file,'assets/images/field.webp')} 1680w" sizes="(max-width:920px) 96vw, (max-width:1400px) 55vw, 710px"
+                    data-fallback="${rel(file,strideImage)}" width="1000" height="550" alt="${zh(lang,'步态示意图。五个人体姿态展示从行走到奔跑的动作阶段，亮点标示关节。','Illustrative gait sequence from walking to running, with markers at the joints.')}">
+                </picture>
+              </template>
               <canvas class="runner" width="550" height="550" aria-hidden="true"></canvas>
-              <noscript><style>.stride picture{display:none}</style><img src="${rel(file,strideImage)}" width="1000" height="550" alt="${zh(lang,'行走与奔跑','Walking and running')}"></noscript>
               <div class="orbit" aria-hidden="true"></div>
               <div class="scanner" aria-hidden="true"><i></i></div>
               <div class="joint-halo" aria-hidden="true"></div>
-            </div>
-            <div class="interaction" hidden>
-              <canvas class="duet" width="1000" height="550" role="img" aria-label="${zh(lang,'研究者举起泡泡棒吹出泡泡，儿童伸手触碰。下方色带表示四个动作阶段。','A researcher raises a wand and blows bubbles. A child reaches out to touch them. Four segments on the timeline show the stages.')}"></canvas>
-              <img hidden data-src="${rel(file,interactionImage)}" width="1672" height="941" alt="${zh(lang,'研究者和儿童玩泡泡的动作序列','Sequence of a researcher and child playing with bubbles')}">
             </div>
             <div class="pose-controls"></div>
             <button type="button" class="turn-model" hidden aria-label="${zh(lang,'旋转模型，或左右拖动查看不同角度','Rotate the model or drag horizontally to orbit')}" title="${zh(lang,'旋转模型，也可以左右拖动','Rotate model or drag horizontally')}">${icon('rotate')}</button>
@@ -158,8 +163,8 @@ function hero(lang, file) {
             </div>
             <button class="rig-toggle" type="button" aria-pressed="false" hidden>${icon('cube')}${icon('rig')}<span>3D</span></button>
             <div class="scenes" role="group" aria-label="${zh(lang,'选择演示场景','Choose motion sequence')}">
-              <button type="button" data-scene="stride" aria-pressed="true" title="${zh(lang,'步态与奔跑','Walking and running')}" aria-label="${zh(lang,'步态与奔跑','Walking and running')}">${icon('running')}</button>
-              <button type="button" data-scene="interaction" aria-pressed="false" title="${zh(lang,'双人互动','Two-person interaction')}" aria-label="${zh(lang,'双人互动','Two-person interaction')}">${icon('pair')}</button>
+              <button type="button" data-scene="interaction" aria-pressed="true" title="${zh(lang,'双人互动','Two-person interaction')}" aria-label="${zh(lang,'双人互动','Two-person interaction')}">${icon('pair')}</button>
+              <button type="button" data-scene="stride" aria-pressed="false" title="${zh(lang,'步态与奔跑','Walking and running')}" aria-label="${zh(lang,'步态与奔跑','Walking and running')}">${icon('running')}</button>
             </div>
           </div>
         </div>
@@ -284,7 +289,7 @@ function page(lang,file,body,p) {
   const twin = p ? paperPath(otherLanguage(lang),p.id) : homePath(otherLanguage(lang));
   const metadata = searchMetadata({
     lang, url:publicUrl(file), twin:publicUrl(twin), siteURL, profile, paper:p,
-    image:siteURL + (p ? figures[p.id].image : strideImage), html, authorList, isProfileAuthor
+    image:siteURL + (p ? figures[p.id].image : interactionImage), html, authorList, isProfileAuthor
   });
   return `<!doctype html>
 <html lang="${lang==='zh'?'zh-CN':'en'}"><head>

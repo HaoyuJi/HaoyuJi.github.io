@@ -1,66 +1,74 @@
 html:has(.quick-search[open]) { overflow: hidden; }
 .quick-search {
-  --wash: #e6efea; --paper: #fffef9;
   width: min(42rem, 94vw); max-width: none;
   max-height: 77vh; max-height: 77dvh; margin: 11vh auto auto; margin-top: 11dvh;
-  padding: 0; overflow: hidden; color: var(--ink); background: var(--paper);
-  border: 1px solid #fff; border-radius: 16px; box-shadow: 0 28px 90px #0c282c35, 0 5px 20px #0c282c15;
+  padding: 0; overflow: hidden; color: var(--night); background: var(--page);
+  border: 1px solid #d1dfdf66; box-shadow: 0 24px 80px #030c1266;
 }
 .quick-search[open] { display: flex; flex-direction: column; }
-.quick-search::backdrop { background: #0a232a63; backdrop-filter: blur(6px); }
+.quick-search::backdrop { background: #031015bf; }
 .quick-search svg { flex: none; width: 1.18rem; height: 1.18rem; }
 .quick-search-field, .quick-search-foot, .quick-search [role="option"] { display: flex; align-items: center; }
 .quick-search-field {
-  padding: 10px 10px 10px 21px; gap: 13px; color: var(--teal); border-bottom: 1px solid var(--rule);
+  padding: 12px 12px 12px 21px; gap: 13px; color: var(--mint); background: var(--night);
+  border-bottom: 2px solid transparent;
 }
-.quick-search-field > svg { width: 1.4rem; height: 1.4rem; }
+.quick-search-field > svg { width: 1.4rem; height: 1.4rem; stroke-width: 2; }
 .quick-search-field input {
-  flex: 1; min-width: 0; padding: 0; font-size: 1.08rem; line-height: 1.6;
-  border: 0; background: transparent; color: var(--ink); caret-color: var(--teal);
+  flex: 1; min-width: 0; padding: 0; font: 700 1.18rem/1.6 var(--sans); letter-spacing: -.02em;
+  border: 0; background: transparent; color: var(--page); caret-color: var(--mint);
 }
 .quick-search-field input:focus { outline: none; }
-.quick-search-field:focus-within { border-color: #7ba69d; }
-.quick-search-field input::placeholder { color: #5c7073; }
+.quick-search-field:focus-within { border-color: var(--mint); }
+.quick-search-field input::placeholder { color: #bdcccd; font-weight: 500; opacity: 1; }
 .quick-search-field button {
   display: grid; place-items: center; flex: none; width: 42px; height: 42px;
-  border-radius: 50%; color: var(--muted); outline-offset: 0;
+  color: var(--page); border: 1px solid #bbd1d65c; outline-color: var(--mint);
 }
+.quick-search-field button:hover { color: var(--night); background: var(--page); }
 .quick-search-results {
-  scroll-padding: 7px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
-  scrollbar-color: #b8cec7 transparent; padding: 7px;
+  overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  scrollbar-color: #758583 transparent;
 }
-.quick-search-results:empty { padding: 0; }
 .quick-search [role="option"] {
-  gap: 14px; border-radius: 9px; padding: 12px 14px; line-height: 1.4; overflow-wrap: anywhere;
+  gap: 15px; padding: 13px 23px; line-height: 1.4; overflow-wrap: anywhere;
+  color: var(--night); border-bottom: 1px solid #08161c24; outline-offset: -3px;
 }
-.quick-search [role="option"] svg { color: #587575; width: 1.06rem; }
-.quick-search [role="option"] svg:last-child { margin-inline-start: auto; visibility: hidden; }
-.quick-search [role="option"] b { font-size: .95rem; font-weight: 560; }
-.quick-search [role="option"] small:not(:empty) { display: block; margin-top: .24em; font-size: .81rem; color: var(--muted); }
-.quick-search [aria-selected], .quick-search-field button:hover { color: var(--teal); background: var(--wash); }
-.quick-search [aria-selected] svg:last-child { visibility: visible; }
-.quick-search [role="option"]:hover { box-shadow: inset 0 0 0 1px #b4d7cc; }
+.quick-search [role="option"] svg { color: #395954; width: 1.1rem; }
+.quick-search [role="option"] svg:last-child { margin-inline-start: auto; opacity: 0; }
+.quick-search [role="option"] b { font-size: .97rem; font-weight: 680; letter-spacing: -.015em; }
+.quick-search [role="option"] small:not(:empty) {
+  display: block; margin-top: .32em; font-size: .81rem; font-weight: 500; color: #36504c;
+}
+.quick-search [role="option"]:hover { background: #dfe7e2; }
+.quick-search [role="option"][aria-selected] { background: var(--mint); box-shadow: inset 5px 0 var(--signal); }
+.quick-search [role="option"]:is([aria-selected],:hover) svg { color: var(--night); opacity: 1; }
 .quick-search-foot {
-  flex: none; padding: 12px 21px; justify-content: space-between; gap: 10px;
-  color: var(--muted); font-size: .78rem; background: #f7f8f3;
+  flex: none; padding: 13px 21px; justify-content: space-between; gap: 10px;
+  color: #c1d1d0; font-size: .79rem; background: var(--night);
 }
+.quick-search-foot [role="status"] { font-variant-numeric: tabular-nums; font-weight: 650; color: var(--amber); }
 .quick-search-foot kbd {
   display: inline-block; font: inherit; line-height: 1.5; min-width: 1.3rem; text-align: center;
-  color: var(--ink); border: 1px solid var(--rule); padding-inline: 4px;
-  background: var(--paper); border-radius: 4px; margin-left: 3px;
+  color: var(--page); border: 1px solid #bbd1d65c; padding-inline: 4px; margin-left: 3px;
 }
 .quick-search-foot kbd:not(:nth-of-type(2)) { margin-left: 12px; }
+@media (forced-colors: active) {
+  .quick-search [role="option"][aria-selected], .quick-search-field input:focus { outline: 2px solid Highlight; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .quick-search[open] { animation: search-arrive .23s var(--ease); }
-  @keyframes search-arrive { from { opacity: 0; transform: translateY(-8px) scale(.985); } }
+  @keyframes search-arrive { from { opacity: 0; transform: translateY(-13px); } }
   .quick-search-field button { transition: background-color .2s, color .2s; }
+  .quick-search [role="option"] svg:last-child { transition: opacity .14s, transform .2s var(--ease); }
+  .quick-search [role="option"]:not([aria-selected],:hover) svg:last-child { transform: translateX(6px); }
 }
 @media (max-width: 640px), (max-height: 550px) {
   .quick-search { margin-top: 3vh; margin-top: 3dvh; max-height: 92vh; max-height: 92dvh; }
   .quick-search-field { padding: 6px 6px 6px 14px; gap: 9px; }
   .quick-search-field input { font-size: 1rem; }
   .quick-search-field input::placeholder { font-size: .89rem; }
-  .quick-search [role="option"] { padding: 11px 8px; gap: 10px; }
+  .quick-search [role="option"] { padding: 11px 15px; gap: 10px; }
   .quick-search [role="option"] svg:last-child, .quick-search-foot [aria-hidden] { display: none; }
   .quick-search-foot { padding: 10px 15px; }
 }

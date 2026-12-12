@@ -190,7 +190,7 @@
   const observer='ResizeObserver' in window && new ResizeObserver(()=>{
     if(model && scene.canvas.clientWidth) {model.resize();draw();}
   });
-  function selectScene(name) {
+  function selectScene(name,start=0) {
     const run=name==='stride';
     if(scene) study.classList.add('changed');
     scene=scenes[name];
@@ -199,12 +199,18 @@
     get('.interaction').hidden=run;
     if(scene.model===undefined) {
       scene.model=window.createMotionModel?.(scene.canvas,!run) || null;
-      if(!scene.model && run) {
-        get('.stride picture source').remove();
-        const img=get('.stride picture img');
-        img.src=img.src.replace('/field.','/stride.');
-        img.removeAttribute('srcset');
+      if(run) {
+        // Keep the gait plate out of the initial network requests.
+        const plate=get('.stride template');
+        if(!scene.model) {
+          plate.content.querySelector('source').remove();
+          const img=plate.content.querySelector('img');
+          img.removeAttribute('srcset');
+          img.src=img.dataset.fallback;
+        }
+        plate.replaceWith(plate.content);
       } else if(!scene.model) {
+        scene.canvas.hidden=true;
         const img=get('.interaction img');
         img.hidden=false;img.src=img.dataset.src;
       }
@@ -227,7 +233,8 @@
     frame=-1;
     angle=scene.initial;
     phase=-.49;
-    progress=rigTimer=hold=0;
+    progress=start;
+    rigTimer=hold=0;
     spin=drag=fade=null;
     blend=Number(outline);
     draw();sync();
@@ -241,7 +248,7 @@
     playing=!playing;
     sync();
   });
-  reduce.addEventListener('change',()=>seek(0));
+  reduce.addEventListener('change',()=>{if(reduce.matches) seek(progress);});
   document.addEventListener('visibilitychange',sync);
   if('IntersectionObserver' in window) {
     new IntersectionObserver(([entry])=>{
@@ -257,5 +264,6 @@
   for(const dialog of dialogs) dialogObserver.observe(dialog,{attributes:true,attributeFilter:['open']});
   get('.study-controls').hidden=false;
   displayRig();
-  selectScene('stride');
+  // Start with bubbles in flight, or hold the reach for a static opening.
+  selectScene('interaction',playing ? .42 : .59);
 })();

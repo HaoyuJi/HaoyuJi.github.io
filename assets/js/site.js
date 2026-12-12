@@ -87,7 +87,7 @@
 
   // Light and parallax affect only the illustration, never the paper text.
   const fine = matchMedia('(pointer:fine) and (hover:hover)');
-  for (const target of document.querySelectorAll('.thumb, .paper-mast .figure-trigger')) {
+  for (const target of document.querySelectorAll('.thumb, .paper-mast .figure-trigger, .study')) {
     let frame = 0;
     target.addEventListener('pointermove', e => {
       if (!fine.matches || reduced.matches || e.pointerType==='touch' || frame) return;
@@ -274,13 +274,21 @@
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         observer.unobserve(entry.target);
-        if (!reduced.matches) entry.target.animate(
-          [{opacity:.25,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],
-          {duration:520,easing:'cubic-bezier(.2,.75,.25,1)'}
-        );
+        if (reduced.matches) continue;
+        const node = entry.target;
+        const heading = node.matches('h2');
+        // Reveal each section once. Use a short wipe for the title so its
+        // dimensions, fragment targets and neighboring controls stay fixed.
+        node.animate(heading ? [
+          {clipPath:'inset(0 92% 0 0)',translate:'-10px 0'},
+          {clipPath:'inset(0 -4% 0 0)',translate:'0 0'}
+        ] : [
+          {opacity:.28,translate:'0 14px'},
+          {opacity:1,translate:'0 0'}
+        ], {duration:heading?410:490,easing:'cubic-bezier(.2,.75,.25,1)'});
       }
     }, {rootMargin:'0px 0px 20px'});
-    for (const node of document.querySelectorAll('.edu-entry, .cards .paper-card, .record-group')) {
+    for (const node of document.querySelectorAll('.section-head h2, .edu-entry, .cards .paper-card, .record-group')) {
       observer.observe(node);
     }
   }
