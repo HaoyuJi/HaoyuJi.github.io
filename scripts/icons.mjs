@@ -1,4 +1,8 @@
 const paths = {
+  running: '<circle cx="15" cy="4" r="2"/><path d="m4 10 4-4 5 2 4 4 4-3m-8-1-4 6 6 2-1 6m-5-8-3 4H2"/>',
+  pair: '<circle cx="9" cy="7" r="3"/><path d="M2 19c0-8 14-8 14 0M16 5a3 3 0 0 1 0 6m2 3c2 .5 4 2 4 5"/>',
+  gallery: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="m10 8 5 3-5 3Z" fill="currentColor"/><path d="M7 21h10"/>',
+  upRight: '<path d="M5 19 18 6M7 6h11v11"/>',
   search: '<circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/>',
   copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15.5 5V4a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h.5"/>',
   check: '<path d="m4 13 5 5L20 6"/>',

@@ -34,7 +34,7 @@ export function detail(p, lang, file, helpers) {
     const src = html(asset(data.image));
     return `<figure class="detail-figure">
       <a class="figure-trigger" href="${src}" target="_blank" rel="noopener" aria-label="${t('查看大图', 'Enlarge figure')}">
-        <img src="${src}" alt="${caption}" ${original ? 'loading="lazy"' : 'width="800" height="444"'}>
+        <img src="${src}" alt="${caption}" ${original ? `loading="lazy" width="${data.width}" height="${data.height}"` : 'width="800" height="444"'}>
         ${original ? '' : helpers.traces[p.id] || ''}
         <span class="figure-expand">${icon('focus')}</span>
       </a>

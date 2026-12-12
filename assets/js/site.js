@@ -56,12 +56,13 @@
   function onScroll() {
     pending = false;
     const max = document.documentElement.scrollHeight - innerHeight;
-    const fraction = max > 0 ? Math.min(scrollY / max, 1) : 0;
+    const fraction = max > 0 ? Math.max(0, Math.min(scrollY / max, 1)) : 0;
+    const edge = header.offsetHeight + 46;
+    const current = fraction > .998 ? sections.at(-1) :
+      sections.filter(section => section.getBoundingClientRect().top <= edge).at(-1) || sections[0];
     header.style.setProperty('--read', fraction);
     header.classList.toggle('scrolled', scrollY > 16);
     if (!featured) return;
-    const current = fraction > .998 ? sections.at(-1) :
-      sections.filter(section => section.getBoundingClientRect().top <= header.offsetHeight + 46).at(-1) || sections[0];
     if (current.id === activeId) return;
     activeId = current.id;
     for (const link of nav) {
@@ -142,11 +143,14 @@
     const params = new URLSearchParams(location.search);
     const target = document.getElementById(location.hash.slice(1));
     if (target?.matches('details')) target.open = true;
-    if (event && location.hash && !['#featured','#all','#first'].includes(location.hash)) return;
+    const selectingList = ['#featured','#all','#first'].includes(location.hash);
+    if (event && location.hash && !selectingList && event.type === 'hashchange') return;
     search.value = params.get('q') || '';
     year.value = params.get('year') || '';
     role.value = location.hash === '#first' ? 'first' : params.get('role') || '';
-    setView(location.hash !== '#featured' && (['#first','#all'].includes(location.hash) || !!(search.value || role.value || year.value)));
+    const explicitFull = location.hash === '#first' || location.hash === '#all';
+    const hasFilters = !!(search.value || role.value || year.value);
+    setView(location.hash !== '#featured' && (explicitFull || hasFilters || history.state?.all === true));
   }
   function writeState(hash, push) {
     const url = new URL(location.href);
@@ -156,12 +160,16 @@
       else url.searchParams.delete(key);
     }
     url.hash = hash;
-    if (url.href !== location.href) history[push ? 'pushState' : 'replaceState'](null, '', url);
+    if (url.href !== location.href) {
+      history[push ? 'pushState' : 'replaceState']({all:hash !== '#featured'},'',url);
+    }
     syncLanguageLink();
   }
   restoreView();
   window.addEventListener('hashchange', restoreView);
-  window.addEventListener('popstate', restoreView);
+  window.addEventListener('popstate', event => {
+    if (event.state || !location.hash || ['#publications','#featured','#first','#all'].includes(location.hash)) restoreView(event);
+  });
   filters.addEventListener('submit', event => event.preventDefault());
   filters.addEventListener('input', () => {
     applyFilters();

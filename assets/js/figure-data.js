@@ -5,6 +5,7 @@ window.PAPER_FIGURES = {
     "captionEn": "Concept illustration of changing joint poses and dynamic signals across a walking sequence.",
     "sourceFigure": {
       "image": "assets/images/research/lady-framework.webp",
+      "width": 2300, "height": 951,
       "captionZh": "LaDy 的框架总览图。图片来自作者的项目仓库。",
       "captionEn": "Overview of LaDy from the authors’ project repository.",
       "sourceUrl": "https://github.com/HaoyuJi/LaDy/blob/main/imgs/fig2.png"
@@ -16,6 +17,7 @@ window.PAPER_FIGURES = {
     "captionEn": "Concept illustration of overlapping frequency spectra and action-specific bands.",
     "sourceFigure": {
       "image": "assets/images/research/spectral-scalpel-framework.webp",
+      "width": 2300, "height": 787,
       "captionZh": "Spectral Scalpel 的框架总览图。图片来自作者的项目仓库。",
       "captionEn": "Overview of Spectral Scalpel from the authors’ project repository.",
       "sourceUrl": "https://github.com/HaoyuJi/SpecScalpel/blob/main/image/fig3.jpg"
@@ -27,6 +29,7 @@ window.PAPER_FIGURES = {
     "captionEn": "Concept illustration linking action words to joint sequences and temporal segments.",
     "sourceFigure": {
       "image": "assets/images/research/lasau-framework.webp",
+      "width": 2300, "height": 812,
       "captionZh": "LaSA 的框架总览图。图片来自作者的项目仓库。",
       "captionEn": "Overview of LaSA from the authors’ project repository.",
       "sourceUrl": "https://github.com/HaoyuJi/LaSA/blob/main/imgs/fig.png"
@@ -38,6 +41,7 @@ window.PAPER_FIGURES = {
     "captionEn": "Concept illustration connecting joint landmarks with a text-derived relational graph.",
     "sourceFigure": {
       "image": "assets/images/research/relational-graph-framework.webp",
+      "width": 2300, "height": 737,
       "captionZh": "TRG-Net 的框架总览图。图片来自作者的项目仓库。",
       "captionEn": "Overview of TRG-Net from the authors’ project repository.",
       "sourceUrl": "https://github.com/HaoyuJi/TRG-Net/blob/main/image/fig2.jpg"
@@ -49,6 +53,7 @@ window.PAPER_FIGURES = {
     "captionEn": "Concept illustration of grouping a long skeleton sequence into snippets of movement.",
     "sourceFigure": {
       "image": "assets/images/research/snippet-transformer-framework.webp",
+      "width": 2300, "height": 1289,
       "captionZh": "ME-ST 的框架总览图。图片来自作者的项目仓库。",
       "captionEn": "Overview of ME-ST from the authors’ project repository.",
       "sourceUrl": "https://github.com/HaoyuJi/ME-ST/blob/main/imgs/fig.png"

@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile, cp } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { optimizeFigures } from './optimize-figures.mjs';
 import { traceOverlay } from './figure-traces.mjs';
 import { detail } from './paper-detail.mjs';
 import { icon } from './icons.mjs';
@@ -17,11 +18,12 @@ const siteURL = 'https://haoyuji.github.io/';
 // Invalidate only changed styles and scripts, including after a Pages redeploy.
 const versions = new Map();
 for (const asset of ['styles/site.css', 'styles/paper-detail.css', 'js/site.js',
-  'js/motion.js', 'js/paper-detail.js', 'images/monogram.svg']) {
+  'js/motion.js', 'styles/gallery.css', 'js/gallery.js', 'styles/stage.css', 'styles/quick-search.css', 'js/quick-search.js', 'js/paper-detail.js', 'images/monogram.svg']) {
   const file = 'assets/' + asset;
   const contents = await readFile(path.join(root, file));
   versions.set(file, createHash('sha256').update(contents).digest('hex').slice(0, 10));
 }
+const strideImage = 'assets/images/stride.webp';
 const interactionImage = 'assets/images/interaction-sequence.webp';
 const selected = ['lady', 'spectral-scalpel', 'lasau', 'relational-graph', 'snippet-transformer', 'physflownet', 'topology-motion'];
 const traces = {};
@@ -59,13 +61,33 @@ function authorship(p, lang) {
 function ext(url, label, cls = '', symbol = '') {
   return '<a class="' + cls + '" href="' + html(url) + '" target="_blank" rel="noopener noreferrer">' + (symbol && icon(symbol)) + html(label) + '</a>';
 }
+const sections = [['about', '个人简介', 'Profile'], ['education', '教育经历', 'Education'], ['publications', '研究论文', 'Publications'], ['record', '学术履历', 'Academic record']];
+const indexPath = lang => 'assets/search-' + lang + '.json';
+function searchData(lang) {
+  const index = indexPath(lang);
+  const home = rel(index,homePath(lang));
+  const section = (id, cn, en, extra = '') => ({
+    kind:'section', title:zh(lang,cn,en), href:home + '#' + id, keywords:[cn,en,extra].join(' ')
+  });
+  return [
+    ...sections.map(([id,cn,en]) => section(id,cn,en,id==='education' ?
+      profile.education.map(e => e.school.zh + ' ' + e.school.en).join(' ') : '')),
+    ...profile.sections.map(s => section(s.id,s.title.zh,s.title.en)),
+    ...pubOrder.map(p => ({
+      kind:'paper', title:p.title, meta:venue(p)+' · '+authorship(p,lang),
+      href:rel(index,paperPath(lang,p.id)), keywords:[p.authors,p.venue,p.summaryZh,p.summaryEn,p.doi,
+        authorship(p,otherLanguage(lang)), '吉昊宇'].join(' ')
+    }))
+  ];
+}
 function topbar(lang, file, twin, onHome) {
   const home = rel(file, homePath(lang));
-  const nav = [['about', '个人简介', 'Profile'], ['education', '教育经历', 'Education'], ['publications', '研究论文', 'Publications'], ['record', '学术履历', 'Academic record']];
+  const search = zh(lang,'站内搜索','Search this site');
   return `<header class="topbar"><div class="container nav-inner">
     <a class="brand" href="${home}"><img src="${rel(file, 'assets/images/monogram.svg')}" width="34" height="34" alt="">Haoyu Ji</a>
     <button class="mobile-menu" aria-controls="main-nav" aria-expanded="false" aria-label="${zh(lang,'导航菜单','Navigation menu')}">${icon('menu')}</button>
-    <nav aria-label="${zh(lang,'主导航','Main navigation')}" id="main-nav">${nav.map(([id, cn, en]) => `<a href="${onHome ? '' : home}#${id}" ${onHome && id === 'about' ? 'aria-current="location"' : ''}>${zh(lang,cn,en)}</a>`).join('')}</nav>
+    <nav aria-label="${zh(lang,'主导航','Main navigation')}" id="main-nav">${sections.map(([id, cn, en]) => `<a href="${onHome ? '' : home}#${id}" ${onHome && id === 'about' ? 'aria-current="location"' : ''}>${zh(lang,cn,en)}</a>`).join('')}</nav>
+    <button class="search-trigger" type="button" data-search-src="${rel(file,indexPath(lang))}" aria-haspopup="dialog" aria-label="${search}" title="${search} (Ctrl / ⌘ K)" hidden>${icon('search')}<kbd>Ctrl K</kbd></button>
     <a class="language" data-lang-switch href="${rel(file,twin)}" hreflang="${lang === 'zh' ? 'en' : 'zh-CN'}" aria-label="${zh(lang,'Switch to English','切换为中文')}">${icon('globe')}<span>${zh(lang, 'English', '中文')}</span></a>
   </div></header>`;
 }
@@ -78,7 +100,6 @@ function hero(lang, file) {
   const mailLabel = zh(lang,'复制邮箱地址','Copy email address');
   const playLabel = zh(lang,'播放动作分割示意','Play the segmentation sequence');
   return `<section class="hero" id="about">
-    <canvas class="motion-field" aria-hidden="true"></canvas>
     <div class="container hero-grid">
       <div class="intro">
         <div class="identity">
@@ -107,13 +128,34 @@ function hero(lang, file) {
       </div>
       <figure class="hero-figure">
         <div class="study at-rest">
-          <img width="1672" height="941" fetchpriority="high" src="${rel(file,interactionImage)}" alt="${zh(lang,'研究者和儿童玩泡泡。上方四帧骨架呈现交互姿态，下方色带表示动作起止。','Four skeletal poses and a segmented timeline show a researcher and a child playing with bubbles.')}">
-          <div class="frame-focus" aria-hidden="true"></div>
-          <div class="bubble-flight" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="stage-art">
+            <div class="stride">
+              <picture><source media="(max-width:600px)" srcset="${rel(file,'assets/images/stride-small.webp')}">
+              <img src="${rel(file,strideImage)}" srcset="${rel(file,'assets/images/stride-small.webp')} 1000w, ${rel(file,strideImage)} 1680w" sizes="(max-width:920px) 96vw, (max-width:1400px) 55vw, 710px"
+                fetchpriority="high" width="1000" height="550" alt="${zh(lang,'五帧人体网格展示从行走、加速到奔跑和减速的姿态变化。亮点标示关节。','Five poses from walking through acceleration, running and slowing down, with highlighted joints.')}"></picture>
+              <div class="orbit" aria-hidden="true"></div>
+              <div class="scanner" aria-hidden="true"><i></i></div>
+              <div class="joint-halo" aria-hidden="true"></div>
+            </div>
+            <div class="interaction" hidden>
+              <img width="1672" height="941" data-src="${rel(file,interactionImage)}" alt="${zh(lang,'研究者和儿童玩泡泡。上方四帧骨架呈现交互姿态，下方色带表示动作起止。','Four skeletal poses and a segmented timeline show a researcher and a child playing with bubbles.')}">
+              <div class="frame-focus" aria-hidden="true"></div>
+              <div class="bubble-flight" aria-hidden="true"><i></i><i></i><i></i></div>
+              <span class="interaction-time" aria-hidden="true"></span>
+            </div>
+            <div class="pose-controls"></div>
+          </div>
           <div class="study-controls" hidden>
             <button type="button" class="play-study" aria-label="${playLabel}" title="${playLabel}">${icon('play')}${icon('pause')}${icon('replay')}</button>
-            <input type="range" min="0" max="1000" value="0" aria-label="${zh(lang,'拖动查看交互姿态','Scrub through interaction poses')}">
-            <span class="playhead"></span>
+            <div class="timeline">
+              <span class="segments" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              <input type="range" min="0" max="1000" value="0" aria-label="${zh(lang,'拖动查看动作阶段','Scrub through the motion sequence')}">
+              <span class="playhead"></span>
+            </div>
+            <div class="scenes" role="group" aria-label="${zh(lang,'选择演示场景','Choose motion sequence')}">
+              <button type="button" data-scene="stride" aria-pressed="true" title="${zh(lang,'步态与奔跑','Walking and running')}" aria-label="${zh(lang,'步态与奔跑','Walking and running')}">${icon('running')}</button>
+              <button type="button" data-scene="interaction" aria-pressed="false" title="${zh(lang,'双人互动','Two-person interaction')}" aria-label="${zh(lang,'双人互动','Two-person interaction')}">${icon('pair')}</button>
+            </div>
           </div>
         </div>
       </figure>
@@ -129,7 +171,7 @@ function highlights(lang) {
     ['projects', amount('projects'), '科研项目', 'Research projects']
   ];
   return `<div class="highlights"><div class="container highlights-inner">${links.map(([id,count,cn,en]) =>
-    `<a href="#${id}" data-jump="${id}"><strong>${count}</strong><span>${zh(lang,cn,en)}</span></a>`).join('')}</div></div>`;
+    `<a href="#${id}" data-jump="${id}"><strong>${count}</strong><span>${zh(lang,cn,en)}</span>${icon('upRight')}</a>`).join('')}</div></div>`;
 }
 function education(lang, file) {
   const entries = profile.education.map((item, index) => {
@@ -164,8 +206,10 @@ function quickLinks(p, lang, file) {
 }
 function paperCard(p, lang, file, featured) {
   const href = rel(file,paperPath(lang,p.id));
-  return `<article class="paper-card" data-year="${p.year}" data-role="${p.role}" data-venue="${html(p.venue)}">
-    <a class="thumb" href="${href}" aria-label="${html(p.title)}" tabindex="-1"><img src="${rel(file,figures[p.id].image)}" width="800" height="444" loading="lazy" alt="">${featured ? traces[p.id] : ''}</a>
+  const framework = featured && figures[p.id].sourceFigure;
+  const extra = framework ? ` data-framework="${rel(file,framework.image)}" data-caption="${html(localized(framework,lang,'caption'))}" data-credit="${html(framework.sourceUrl)}"` : '';
+  return `<article class="paper-card" data-year="${p.year}" data-role="${p.role}" data-venue="${html(p.venue)}"${extra}>
+    <a class="thumb" href="${href}" aria-label="${html(p.title)}" tabindex="-1"><img src="${rel(file,figures[p.id].image)}" width="800" height="444" loading="lazy" fetchpriority="low" alt="">${featured ? traces[p.id] : ''}</a>
     <div class="card-content">
       <div class="paper-meta"><span class="venue">${html(venue(p))}${statusSuffix(p,lang)}</span><span class="role">${html(authorship(p,lang))}</span></div>
       <h3 lang="en"><a href="${href}">${html(p.title)}</a></h3>
@@ -183,6 +227,7 @@ function publications(lang,file) {
   return `<section id="publications" class="pub-section" tabindex="-1"><div class="container">
     <div class="section-head" id="first">
       <h2>${zh(lang,'研究论文','Publications')}</h2>
+      <button type="button" class="gallery-trigger" hidden aria-haspopup="dialog" aria-label="${zh(lang,'浏览七篇代表作','Browse seven featured papers')}">${icon('gallery')}<span>${zh(lang,'代表作画廊','Gallery')}</span></button>
       <div class="segmented" aria-label="${zh(lang,'论文列表','Publication list')}">
         <a data-view="featured" href="#featured" aria-current="true">${zh(lang,'代表作','Featured')} <span>${selected.length}</span></a>
         <a data-view="all" href="#all">${zh(lang,'全部论文','All papers')} <span>${papers.length}</span></a>
@@ -240,13 +285,14 @@ function page(lang,file,body,p) {
   }};
   return `<!doctype html>
 <html lang="${lang==='zh'?'zh-CN':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${html(title)}</title>
-<meta name="description" content="${html(description)}"><meta name="theme-color" content="#f3f6f4"><meta property="og:title" content="${html(title)}"><meta property="og:description" content="${html(description)}"><meta property="og:image" content="${siteURL + (p ? figures[p.id].image : interactionImage)}">
+<meta name="description" content="${html(description)}"><meta name="theme-color" content="${p ? '#f3f6f4' : '#091f29'}"><meta property="og:title" content="${html(title)}"><meta property="og:description" content="${html(description)}"><meta property="og:image" content="${siteURL + (p ? figures[p.id].image : strideImage)}">
 <link rel="canonical" href="${publicUrl(file)}"><link rel="alternate" hreflang="${lang==='zh'?'zh-CN':'en'}" href="${publicUrl(file)}"><link rel="alternate" hreflang="${lang==='zh'?'en':'zh-CN'}" href="${publicUrl(twin)}">
 ${p ? '' : '<script type="application/ld+json">'+JSON.stringify(person).replace(/</g,'\\u003c')+'</script>'}
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="icon" href="${rel(file,'assets/images/monogram.svg')}"><link rel="stylesheet" href="${rel(file,'assets/styles/site.css')}"><script defer src="${rel(file,'assets/js/site.js')}"></script>
-${p ? `<link rel="stylesheet" href="${rel(file,'assets/styles/paper-detail.css')}"><script defer src="${rel(file,'assets/js/paper-detail.js')}"></script>` : `<script defer src="${rel(file,'assets/js/motion.js')}"></script>`}
-</head><body><a class="skip" href="#main">${zh(lang,'跳到正文','Skip to content')}</a>${topbar(lang,file,twin,!p)}<main id="main">${body}</main>
+<link rel="stylesheet" href="${rel(file,'assets/styles/quick-search.css')}"><script defer src="${rel(file,'assets/js/quick-search.js')}"></script>
+${p ? `<link rel="stylesheet" href="${rel(file,'assets/styles/paper-detail.css')}"><script defer src="${rel(file,'assets/js/paper-detail.js')}"></script>` : `<link rel="stylesheet" href="${rel(file,'assets/styles/stage.css')}"><link rel="stylesheet" href="${rel(file,'assets/styles/gallery.css')}"><script defer src="${rel(file,'assets/js/gallery.js')}"></script><script defer src="${rel(file,'assets/js/motion.js')}"></script>`}
+</head><body${p?'':' class="home"'}><a class="skip" href="#main">${zh(lang,'跳到正文','Skip to content')}</a>${topbar(lang,file,twin,!p)}<main id="main">${body}</main>
 <footer><div class="container foot"><span>© Haoyu Ji</span><span>${html(profile.affiliation[lang])}</span><a href="#main">${zh(lang,'回到顶部','Back to top')}</a></div></footer></body></html>`;
 }
 async function save(file, data) {
@@ -256,7 +302,8 @@ async function save(file, data) {
 }
 await mkdir(path.join(out,'assets/js'),{recursive:true});
 for (const dir of ['styles','images']) await cp(path.join(root,'assets',dir),path.join(out,'assets',dir),{ recursive:true });
-for (const name of ['site','motion','paper-detail']) {
+await optimizeFigures(out);
+for (const name of ['site','motion','paper-detail','quick-search','gallery']) {
   const file = 'assets/js/' + name + '.js';
   await save(file, await readFile(path.join(root,file)));
 }
@@ -276,6 +323,9 @@ for (const p of papers) {
 }
 for (const lang of ['zh','en']) {
   const home=homePath(lang);
+  const index = JSON.stringify(searchData(lang));
+  versions.set(indexPath(lang),createHash('sha256').update(index).digest('hex').slice(0,10));
+  await save(indexPath(lang),index);
   await save(home, page(lang,home,hero(lang,home)+highlights(lang)+education(lang,home)+publications(lang,home)+record(lang)));
   for(const p of papers) {
     const file = paperPath(lang,p.id);
