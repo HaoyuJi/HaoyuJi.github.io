@@ -1,0 +1,271 @@
+/* The graphic index follows the current section on tall screens.
+   Smaller screens use the same five prints directly on the disclosures. */
+.record {
+  display:grid; grid-template-columns:minmax(238px,29%) minmax(0,1fr);
+  align-items:start; gap:5.2%;
+  --indent:clamp(12px,1.45vw,22px);
+  --mono:Consolas,"SFMono-Regular",monospace;
+}
+.record-side { position:sticky; top:calc(var(--header-size) + 26px); }
+.record .section-head h2:lang(en) { line-height:.94; align-items:flex-start; }
+.record .section-head h2:lang(en)::before { margin-top:.1em; }
+.record-art { position:relative; overflow:hidden; aspect-ratio:5/3; background:var(--night); }
+.record-art > div { position:absolute; inset:0; opacity:0; }
+.record-art .current { opacity:1; z-index:1; }
+.record-art img { width:100%; height:100%; }
+.record-index { display:grid; grid-template-columns:repeat(5,1fr); background:var(--night); color:var(--page); }
+.record-index a {
+  height:clamp(43px,3.6vw,54px); display:grid; place-items:center; position:relative;
+  border-top:1px solid #fff3; transition:background .23s,color .23s;
+}
+.record-index a+a { box-shadow:inset 1px 0 #fff2; }
+.record-index a::after {
+  content:attr(aria-label); position:absolute; bottom:calc(100% + 7px); z-index:2;
+  width:max-content; background:var(--page); color:var(--night); padding:5px 11px;
+  font-size:.88rem; line-height:1.4; font-weight:670; opacity:0; pointer-events:none;
+  transition:opacity .16s; box-shadow:0 2px 16px #0b0c0f40;
+}
+.record-index a:nth-child(-n+2)::after { left:0; }
+.record-index a:nth-child(n+4)::after { right:0; }
+.record-index a:is(:hover,:focus-visible)::after { opacity:1; }
+.record-index a:is(:hover,:focus-visible,[aria-current]) { background:var(--signal); color:var(--night); }
+.record-index a:is(:hover,:focus-visible,[aria-current]) .record-mark { --signal:var(--night); }
+.record-index a:focus-visible { outline-color:white; outline-offset:-4px; }
+.record-mark { width:1.4rem; height:1.4rem; flex:none; }
+.record-list { border-block:2px solid var(--night); }
+.record-group + .record-group { border-top:1px solid #aaa8a2; }
+.record-group summary {
+  display:flex; align-items:center; min-height:82px; gap:clamp(14px,1.6vw,24px);
+  padding:13px var(--indent); list-style:none; position:relative; isolation:isolate;
+  overflow:hidden; line-height:1.18; transition:color .2s;
+}
+.record-group summary::-webkit-details-marker { display:none; }
+.record-group summary::before {
+  content:""; position:absolute; inset:-1px; z-index:-1;
+  background:linear-gradient(119deg,transparent 68%,#242527 68% 70%,#1b1c1e 70% 76%,transparent 76%),var(--night);
+  clip-path:inset(0 100% 0 0); transition:clip-path .33s var(--ease);
+}
+.record-group summary::after {
+  content:""; position:absolute; inset:0 auto 0 0; width:5px;
+  background:var(--signal); transform:scaleY(0); transform-origin:top; transition:transform .28s;
+}
+.record-group summary img { display:none; }
+.record-group summary .record-mark { width:35px; height:35px; }
+.record-group summary span {
+  font:760 clamp(1.35rem,1.8vw,1.76rem)/1.18 var(--sans); letter-spacing:-.04em;
+}
+.record-group summary small {
+  margin-left:auto; font:680 1.28rem/1 var(--mono); letter-spacing:-.06em;
+  display:flex; align-items:center; gap:12px;
+}
+.record-group summary small::before { content:""; width:22px; height:1px; background:currentColor; opacity:.55; }
+.record-group summary > .icon {
+  width:34px; height:34px; padding:4px; transition:transform .32s var(--ease);
+}
+.record-group[open] summary, .record-group summary:focus-visible { color:var(--page); }
+.record-group[open] summary::before, .record-group summary:focus-visible::before { clip-path:inset(0); }
+.record-group[open] summary::after, .record-group summary:focus-visible::after { transform:none; }
+.record-group[open] summary small { color:var(--ember); }
+.record-group[open] summary > .icon { transform:rotate(45deg); }
+.record-group summary:focus-visible { outline-offset:-3px; }
+.record-body { padding-block:2px 12px; }
+.record-row {
+  display:grid; grid-template-columns:52px minmax(0,1fr); gap:var(--indent); position:relative;
+  padding:22px var(--indent); transition:background .23s;
+}
+.record-row+.record-row { border-top:1px solid var(--rule); }
+.record-text { overflow-wrap:anywhere; }
+.record-row .term { white-space:nowrap; }
+.record-row :is(h3,h4), .award-heading {
+  text-wrap:balance;
+  margin:0; font:710 clamp(1.06rem,1.34vw,1.2rem)/1.38 var(--sans); letter-spacing:-.023em;
+}
+.record-row :is(h3,h4):lang(zh-CN) { letter-spacing:-.01em; line-height:1.5; }
+.record-detail:lang(zh-CN) { text-wrap:balance; }
+.record-detail { text-wrap:pretty; margin-top:6px; font-size:.965rem; color:#48484b; line-height:1.63; }
+.record-symbol {
+  display:grid; place-items:center; width:100%; aspect-ratio:1; margin-top:2px;
+  background:linear-gradient(135deg,transparent 82%,var(--signal) 82%),var(--night);
+  color:var(--page); transition:color .25s;
+}
+.record-symbol .icon { width:57%; height:57%; stroke-width:1.45; }
+.record-topline { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.record-state {
+  font:690 .81rem/1.4 var(--sans); background:#dedcd5; color:#46474a;
+  display:inline-flex; gap:7px; align-items:center; padding:3px 9px; flex:none;
+}
+.record-state::before { content:""; width:.55em; aspect-ratio:1; background:currentColor; }
+.record-state.emphasis { color:#992116; background:#ffe0d8; }
+.record-state.emphasis::before { background:#dc2716; }
+.funding, .patent-data, .conference-meta {
+  margin-top:7px; display:flex; align-items:center; flex-wrap:wrap; gap:5px 16px;
+  font-size:.91rem; font-weight:550; line-height:1.45;
+}
+.funding { column-gap:12px; }
+.funding strong, .session { color:var(--accent); font-weight:660; }
+.funding span { font-variant-numeric:tabular-nums; font-weight:720; }
+.record-row code { font:500 .91rem/1.36 var(--mono); overflow-wrap:anywhere; }
+.funding code { color:var(--muted); }
+
+/* Dates and academic years share a continuous vertical rule. */
+.patent-row, .conference-row, .honors .record-row {
+  --rail:75px;
+  grid-template-columns:var(--rail) minmax(0,1fr); gap:0;
+}
+.record-row time, .honors h4 {
+  font:760 1.36rem/1.3 var(--display); color:var(--accent);
+  letter-spacing:-.045em; font-variant-numeric:tabular-nums;
+}
+.patent-row time span { display:block; font:580 .87rem/1.35 var(--mono); color:var(--muted); letter-spacing:.01em; }
+:is(.patent-row,.conference-row,.honors .record-row)::before {
+  content:""; position:absolute; left:calc(var(--indent) + var(--rail)); top:0; bottom:-1px;
+  background:var(--rule); width:1px;
+}
+:is(.patent-row,.conference-row,.honors .record-row)::after {
+  content:""; position:absolute; left:calc(var(--indent) + var(--rail) - 4px); top:31px;
+  width:9px; height:9px; background:var(--signal); transform:rotate(45deg);
+  box-shadow:0 0 0 4px var(--page);
+}
+:is(.patent-row,.conference-row) .record-text { padding-left:clamp(19px,2vw,29px); }
+.patent-row { padding-block:18px; }
+.patent-row::after { top:27px; }
+.patent-row h3 { font-size:1.06rem; }
+.patent-data { color:var(--muted); }
+.patent-id { display:flex; align-items:center; gap:3px; color:var(--night); }
+.patent-id code { font-size:1rem; font-weight:680; user-select:all; }
+.copy-patent { display:grid; place-items:center; width:28px; height:28px; color:var(--muted); }
+.copy-patent:hover { color:var(--accent); background:#0001; }
+.copy-patent.copied { background:var(--night); color:white; }
+.copy-patent:not(.copied) .icon:last-child,.copy-patent.copied .icon:first-child { display:none; }
+.patent-data .record-state { margin-left:auto; }
+.award-heading {
+  display:flex; align-items:center; gap:10px; padding:14px var(--indent);
+  font-size:1.03rem; background:var(--pale); text-transform:uppercase;
+}
+.award-heading .icon { color:var(--accent); width:23px; height:23px; }
+.honors .record-row { --rail:118px; align-items:baseline; padding-block:17px; }
+.honors .record-row::after { top:25px; }
+.honors .record-row h4 { color:var(--accent); font:740 1.12rem/1.45 var(--display); letter-spacing:-.035em; }
+.distinctions { display:flex; flex-wrap:wrap; gap:5px 22px; font-weight:610; line-height:1.55; }
+.distinctions span { position:relative; text-wrap:pretty; }
+.distinctions span::before {
+  position:absolute; content:""; width:1px; height:.84em; left:-11px; top:.38em;
+  background:#aaa49b; transform:skew(-20deg);
+}
+.distinctions { overflow:clip; }
+.honors .distinctions { margin-left:clamp(19px,2vw,29px); padding-left:0; }
+.prizes .record-row { grid-template-columns:42px minmax(0,1fr); padding-block:18px; }
+.prizes .record-symbol { background:var(--signal); color:var(--night); clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%); }
+.prizes h4 { font-size:1.06rem; }
+.prizes .distinctions { color:var(--accent); margin-top:4px; font-size:.95rem; }
+.conference-meta span { display:inline-flex; gap:6px; align-items:center; color:var(--muted); }
+.conference-meta span+span { color:var(--accent); }
+.poster {
+  display:flex; align-items:center; gap:16px; padding:10px 12px 10px 10px; margin-top:12px;
+  background:#1a1b1d; color:var(--ivory); font:600 .95rem/1.33 var(--sans); letter-spacing:-.012em;
+}
+.poster+.poster { margin-top:5px; }
+.poster img { width:20%; max-width:119px; height:auto; }
+.poster .icon { margin-left:auto; color:var(--ember); transition:transform .25s; }
+.poster:is(:hover,:focus-visible) { color:#fff; background:#29292c; }
+.poster:is(:hover,:focus-visible) span { text-decoration:underline; text-underline-offset:3px; }
+.poster:is(:hover,:focus-visible) .icon { transform:translateX(4px); }
+.session { margin-top:6px; }
+.service-list { display:grid; grid-template-columns:1fr 1fr; gap:0 25px; margin-top:12px; }
+.service-list li {
+  display:flex; gap:10px; align-items:baseline; border-top:1px solid var(--rule);
+  padding:9px 0; font:550 .98rem/1.45 var(--sans); letter-spacing:-.01em;
+}
+.service-list li::before { content:""; flex:none; background:var(--signal); width:8px; height:8px; clip-path:polygon(0 0,100% 0,0 100%); }
+
+@media (hover:hover) and (pointer:fine) {
+  .record-group summary:hover { color:var(--page); }
+  .record-group summary:hover::before { clip-path:inset(0); }
+  .record-group summary:hover::after { transform:none; }
+  .record-row:hover { background:#fff8; }
+  .record-row:hover .record-symbol .icon { transform:scale(1.08); }
+  .record-row:hover::after { background:var(--night); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .record-art > div { transition:opacity .25s; }
+  .record-art .current { animation:print-in .41s var(--ease); }
+  @keyframes print-in {
+    from { clip-path:polygon(0 0,23% 0,0 100%,0 100%); transform:scale(1.04); }
+    to { clip-path:polygon(0 0,123% 0,100% 100%,0 100%); transform:none; }
+  }
+  .record-symbol .icon { transition:transform .22s; }
+  .record-group[open]:not(.anchor-open) .record-body { animation:lift .32s var(--ease); }
+  @supports (interpolate-size:allow-keywords) {
+    .record-group { interpolate-size:allow-keywords; }
+    .record-group::details-content {
+      height:0; overflow:clip;
+      transition:height .35s var(--ease), content-visibility .35s allow-discrete;
+    }
+    .record-group[open]::details-content { height:auto; }
+    .record-group.anchor-open::details-content { transition:none; }
+  }
+}
+@media (min-width:921px) {
+  .record .section-head h2:lang(en) { font-size:clamp(1.95rem,3.05vw,2.8rem); }
+}
+@media (min-width:921px) and (max-height:600px) {
+  .record-side { position:static; }
+}
+@media (max-width:920px), (scripting:none) {
+  .record { display:block; --indent:16px; }
+  .record-side { position:static; }
+  .record-art, .record-index, .record-group summary .record-mark { display:none; }
+  .record-group summary { min-height:76px; gap:16px; padding:10px 14px 10px 0; }
+  .record-group summary img { display:block; width:100px; height:auto; }
+  .record-group summary span { font-size:1.3rem; }
+  .record-group summary::after { display:none; }
+}
+@media (max-width:620px) {
+  .record { --indent:12px; }
+  .record-group summary { min-height:66px; gap:12px; padding-right:4px; }
+  .record-group summary img { width:clamp(67px,21vw,90px); }
+  .record-group summary span { font-size:1.16rem; line-height:1.15; }
+  .record-group summary small { font-size:1rem; }
+  .record-group summary small::before { display:none; }
+  .record-group summary > .icon { width:26px; height:26px; padding:0; }
+  .record-body { padding-bottom:7px; }
+  .record-row { padding:18px 1px; grid-template-columns:38px minmax(0,1fr); }
+  .record-row :is(h3,h4), .award-heading { font-size:1.02rem; }
+  .project-row { grid-template-columns:38px minmax(0,1fr) auto; row-gap:4px; }
+  .project-row .record-text, .record-topline { display:contents; }
+  .project-row .record-symbol { grid-area:1/1; }
+  .project-row h3 { grid-area:1/2/2/-1; align-self:center; }
+  .project-row .record-state { grid-area:2/3; align-self:start; margin-top:6px; }
+  .project-row .funding { grid-area:2/1/3/3; overflow-wrap:anywhere; }
+  .project-row .record-detail { grid-row:3; grid-column:1/-1; }
+  .record-detail, .service-list li { font-size:.91rem; }
+  .funding, .conference-meta, .patent-data { font-size:.86rem; gap:5px 11px; }
+  .funding strong { flex-basis:100%; }
+  .project-row .record-state { font-size:.76rem; }
+  .record-row .funding code { font-size:.8rem; }
+  .record-row code { font-size:.86rem; }
+  .patent-id code { font-size:.95rem; }
+  .patent-data .record-state { margin-left:0; }
+  .patent-row,.conference-row,.honors .record-row { grid-template-columns:minmax(0,1fr); gap:6px; padding-left:21px; }
+  :is(.patent-row,.conference-row,.honors .record-row)::before { left:5px; }
+  :is(.patent-row,.conference-row,.honors .record-row)::after { left:1px; top:24px; }
+  .record-row time, .honors .record-row h4 { font:740 1.02rem/1.3 var(--display); letter-spacing:-.025em; }
+  .patent-row time span { display:inline; color:inherit; font:inherit; }
+  .patent-row time span::before { content:"."; }
+  :is(.patent-row,.conference-row) .record-text, .honors .distinctions { padding-left:0; }
+  .honors .record-row { padding-block:16px; }
+  .honors .distinctions { margin-left:0; }
+  .distinctions, .prizes .distinctions { font-size:.94rem; row-gap:4px; }
+  .prizes .record-row { grid-template-columns:33px minmax(0,1fr); }
+  .poster { display:grid; grid-template-columns:68px minmax(0,1fr); align-items:start; gap:10px; font-size:.84rem; padding:9px; }
+  .poster img { width:100%; }
+  .poster .icon { margin:0; grid-area:2/1; align-self:start; }
+  .poster span { grid-row:span 2; }
+  .service-list { grid-template-columns:1fr; }
+}
+@media (max-width:390px) {
+  .record-group summary { gap:8px; }
+  .record-group summary span:lang(en) { font-size:1.03rem; }
+  .record-group summary > .icon { width:23px; }
+  .service-row { grid-template-columns:32px minmax(0,1fr); }
+}

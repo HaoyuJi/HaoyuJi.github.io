@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 432" width="720" height="432">
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="5" height="5">
+      <circle cx="2" cy="2" r="1" fill="#111419"/>
+    </pattern>
+    <pattern id="tone" patternUnits="userSpaceOnUse" width="4" height="4">
+      <path d="M0 3.5h4" stroke="#f4f1e9" stroke-opacity=".24"/>
+    </pattern>
+    <pattern id="ruler" patternUnits="userSpaceOnUse" width="8" height="15">
+      <path d="M.5 0v7" stroke="#f4f1e9"/>
+    </pattern>
+    <g id="synapse">
+      <circle r="7.5" fill="#111419" stroke="#f4f1e9" stroke-width="1.6"/>
+      <circle r="4.3" fill="#ff4027"/>
+    </g>
+    <g id="focus">
+      <circle r="17" fill="none" stroke="#ff4027" stroke-width="1.5"/>
+      <circle r="10" stroke="#f4f1e9" stroke-width="2.2" fill="#ff4027"/>
+      <circle r="3" fill="#f4f1e9"/>
+    </g>
+    <path id="wave" d="M379 134h46l4-4 5 10 6-22 6 30 6-20 5 9 6-3 7-1 5-6 5 14 6-28 5 42 6-16 6-60 6 85 7-46 6 18 4-8 5 4 6 1 5-5 6-13 5 31 8-5 6-64 7 98 7-76 5 39 6-13 4 23 5-15 5 2 4-4 7 4 4 14 8-57 5 72 8-42 7 9 5-4 6-17 6 30 7-7 7 3 6-4 8 1 6 6 6-20 6 30 6-54 8 40 5-8 8 2h25"/>
+    <path id="cross" d="M-9 0H9M0-9V9" stroke="#f4f1e9" stroke-width="1.5"/>
+  </defs>
+  <path fill="#ff4027" d="M0 0h720v432H0z"/>
+  <path fill="#111419" d="M0 0h227L0 127Zm0 137L245 0h12L0 143Zm427 295 293-141v141Z"/>
+  <path fill="url(#dots)" d="M0 154 276 0H0Zm438 278 282-212v65Z" opacity=".56"/>
+  <path stroke="#111419" fill="none" d="M720 279 402 432m318-102-235 102M0 200 345 0"/>
+  <circle cx="274" cy="222" r="212" fill="#f4f1e9"/>
+  <circle cx="274" cy="222" r="221" stroke="#f4f1e9" stroke-width="1.3" stroke-dasharray="1.6 6" fill="none"/>
+  <path fill="#ccd1cf" d="m103 348 185-117-213 67q9 25 28 50Z"/>
+  <path d="M0 308 256 193 0 369Z" fill="url(#dots)" opacity=".62"/>
+  <g transform="rotate(-8 379 134)">
+    <path d="M351 136 786 22v240Z" fill="#111419"/>
+    <path d="M379 134 789 20M379 134l411 139" fill="none" stroke="#111419" stroke-width="2"/>
+    <path d="M380 132 769 55v155Z" fill="url(#tone)" opacity=".7"/>
+    <path d="M397 134h382M512 94v82m56-97v113m62-129v150m55-167v186" stroke="#eee8df" stroke-opacity=".32" fill="none"/>
+    <path fill="url(#ruler)" d="M610 225h140v9H610z" transform="rotate(16 610 225)"/>
+    <g fill="none" stroke-linejoin="round">
+      <use href="#wave" x="4" y="4" stroke="#ff4027" stroke-width="2.2"/>
+      <use href="#wave" stroke="#f4f1e9" stroke-width="3.2"/>
+    </g>
+    <circle cx="568" cy="77" r="4" fill="#ff4027" stroke="#f4f1e9" stroke-width="2"/>
+  </g>
+  <!-- The lit edge of a profile is built from flat planes. -->
+  <path fill="#111419" d="M-9 440Q8 404 71 384L166 353Q189 339 178 293L165 263C141 233 118 187 125 145Q130 79 183 52L177 48 222 36 214 33Q271 12 331 31L361 31 354 35 388 48 380 52Q418 69 415 97L410 112 422 143 424 159Q431 175 421 184L420 190 449 234Q454 244 438 246L427 248 427 254 433 263 423 269 430 277 420 285Q416 290 421 305C423 330 396 330 371 327L334 323Q310 345 324 379L400 408 438 440Z"/>
+  <path fill="#283139" d="m124 178 34 39 40 10 34-29 51 10 15 47 36 68-53 27-76-18-23-42 35 30-23-67-45-31Z"/>
+  <path fill="#526069" d="m290 200 52-51 28-70 36 23 16 57-32 5-39 39 14 22 60 32-26 32-57 28-29-8-32-58Z"/>
+  <path fill="#87939b" d="M315 195 393 68l16 36 13 53-42 4-26 37-41 54Z"/>
+  <path fill="#ccd0cc" d="m393 70 16 35 14 54-45-10ZM312 248l39-46 31 9 15-11 14 46-16 35-71 28Z"/>
+  <path fill="#f4f1e9" d="m354 203 45-9 17 15-9 34-16-8-15-20-63 32ZM393 69l17 36 12 41-17-19Z"/>
+  <path fill="#111419" d="m337 165 33-15 54 9 3 10-26-7-23-3-23 7Zm3 6 41-9 39 11-9 18-16-10-28 1 11-5-22-6Z"/>
+  <path fill="#f4f1e9" d="m369 184 29-7 4 12-18 2Z"/>
+  <path fill="#111419" d="m394 178 6-1 1 14-5-2-4-6Z"/>
+  <path fill="#ff4027" d="m410 163 15 5-5 20-18-2Zm9 29 29 43-32-4-10-21Zm-14 55 22-2-1 11-19 1Zm-4 22 21 1 6 7-21 3Zm21 16 2 24-8 10-16 4-25-10Z"/>
+  <path fill="#f4f1e9" d="m419 190 29 44-26-9ZM418 261l7-7 7 9-27 1ZM419 303l-5 11-26-3 13-22 16-5Z"/>
+  <path fill="#313940" d="m406 211 13 15-12 7-11-9-3-18ZM397 247l11-8 19 7-18 3-9 14-13 2Zm2 23-10 10 13 8 17-6-17 26-76 4 48-30Z"/>
+  <path fill="#111419" d="m402 238 12-3 12 6-15-1-9 4Zm-19 28 20-6 16 3-16 2Zm14 14 22 1-17 5Z"/>
+  <path fill="#ff4027" d="M270 296l47 32-5 36-26 30-88-43 57-19-46-35Z"/>
+  <path fill="#111419" d="M327 314 256 279l-47-6 77 49 28 33 15-32 49-4Z"/>
+  <path fill="#87939b" d="M277 216q-4-20-24-13l-9 14 14 29 17 8 8-8-8-15Z"/>
+  <path fill="#111419" d="M251 211l11-4 10 10-3 6-6-9-8 2 10 20-10-2Z"/>
+  <path fill="url(#dots)" opacity=".72" d="m324 241 49-13 21 25-30 40-41 16Zm-10-47 59-104-8 68Z"/>
+  <path fill="#313940" d="M0 432l67-38 94-34 40 8 90 64Z"/>
+  <path fill="#87939b" d="m107 432 58-87 19-12 98 99Zm87-91 93 82 14-1Z"/>
+  <path fill="#111419" d="m118 432 49-79 90 79Zm52-67 67 67h-53Z"/>
+  <path fill="#f4f1e9" d="m188 336 99 76 7 20h-26Zm127 36 60 60h-22Z"/>
+  <path fill="#ff4027" d="m155 371 77 61H106Z"/>
+  <path fill="url(#tone)" d="M28 432 168 359l58 73Zm216-160-35 31 34 24-61 9-16-74-23-33Z"/>
+  <!-- Neural links extend through the occipital, temporal and frontal regions. -->
+  <path fill="#111419" d="m137 124 22-36 60-36 85-14 71 24 32 37-7 38-42 10-55 54-80 8-72-21Z"/>
+  <path fill="#2f383e" d="m153 142 31-50 49-27 45 3 26-14 53 16 32 35-23 25-50 36-39 19-45-10-39 16Z"/>
+  <path fill="#8b261e" d="m178 114 56-49 15 37 55-48 29 54-58 33-39 34-24-54ZM275 141l59-35 42 20-60 40Z"/>
+  <path fill="#ff4027" d="m333 107-29-53 53 16Zm-99-42 15 37-43-10zm-49 104 27-48 24 54Z"/>
+  <g fill="none" stroke-linejoin="round">
+    <path stroke="#f4f1e9" stroke-width="1.5" d="m153 142 25-28 28-22 28-27 41-5 29-6 53 16 32 35-13 21-60 40-39 19-41-10-31 15-20-21Zm0 0 59-21 22-56 41 76 29-87 12 112-40-25-40 34 13-73 84 5 24-37-82-10-26 42-37 19-27 48 20 21 7-69-34-7 7 55 51 6 41 10-2-44 58-34 43 19-19-56M206 92l43 10m-37 19 63 20m58-34 56-2m-56 2-17 59"/>
+    <path stroke="#ff4027" stroke-width="2.5" d="M147 142 206 92l43 10 26 39 58-34 43 19 49 2M177 115l35 6 24 54 39-34 41 25 60-40"/>
+    <path stroke="#f4f1e9" stroke-opacity=".45" stroke-dasharray="4 5" d="M144 170C107 93 239 1 345 61Q400 80 397 126"/>
+    <path stroke="#f4f1e9" stroke-width="1.2" d="m277 185-31 13m70-32-15 37-8 2m-88-15 48-43m23 38-27-83m84 5-58-47"/>
+  </g>
+  <g fill="#f4f1e9">
+    <circle cx="153" cy="142" r="4"/><circle cx="178" cy="114" r="4"/>
+    <circle cx="206" cy="92" r="4"/><circle cx="275" cy="60" r="3"/>
+    <circle cx="389" cy="105" r="4"/><circle cx="316" cy="166" r="5"/>
+    <circle cx="277" cy="185" r="4"/><circle cx="236" cy="175" r="4"/>
+    <circle cx="205" cy="190" r="3"/><circle cx="185" cy="169" r="5"/>
+  </g>
+  <use href="#synapse" x="234" y="65"/><use href="#synapse" x="249" y="102"/>
+  <use href="#synapse" x="304" y="54"/><use href="#synapse" x="357" y="70"/>
+  <use href="#synapse" x="333" y="107"/><use href="#synapse" x="212" y="121"/>
+  <use href="#focus" x="275" y="141"/><use href="#focus" x="376" y="126"/>
+  <use href="#cross" x="32" y="33"/><use href="#cross" x="687" y="400"/>
+  <path fill="none" stroke="#111419" d="M528 243h160m-21-20v44m-19-24v10m-88-10v10m-16-10v10m-8-10v10"/>
+  <path fill="none" stroke="#f4f1e9" stroke-width="1.4" d="M0 350 146 282M495 432 720 322"/>
+</svg>

@@ -7,6 +7,7 @@ import { optimizeFigures } from './optimize-figures.mjs';
 import { traceOverlay } from './figure-traces.mjs';
 import { detail } from './paper-detail.mjs';
 import { icon } from './icons.mjs';
+import { renderRecord } from './academic-record.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = path.join(root, 'public');
@@ -18,7 +19,7 @@ const { PROFILE_DATA: profile, PAPERS: papers, PAPER_FIGURES: figures } = window
 const siteURL = 'https://haoyuji.github.io/';
 // Invalidate only changed styles and scripts, including after a Pages redeploy.
 const versions = new Map();
-for (const asset of ['styles/site.css', 'styles/paper-detail.css', 'js/site.js',
+for (const asset of ['styles/site.css', 'styles/record.css', 'styles/paper-detail.css', 'js/site.js',
   'js/motion.js', 'js/runner.js', 'js/duet.js', 'styles/gallery.css', 'js/gallery.js', 'styles/stage.css', 'styles/quick-search.css', 'js/quick-search.js', 'js/paper-detail.js', 'images/monogram.svg', 'images/duet.jpg']) {
   const file = 'assets/' + asset;
   const contents = await readFile(path.join(root, file));
@@ -266,26 +267,7 @@ function publications(lang,file) {
   </div></section>`;
 }
 function record(lang) {
-  const icons = {projects:'folder', patents:'patent', awards:'award', conferences:'mic', service:'service'};
-  function recordItem(item) {
-    const posters = (item.posters || []).map(id => {
-      const paper = papers.find(p => p.id === id);
-      return `<p><a class="poster" href="${rel(homePath(lang),paperPath(lang,id))}">${html(paper.title)}</a></p>`;
-    });
-    return `<li><h3>${html(item.title[lang])}</h3>
-      ${item.meta[lang] ? '<p class="record-meta">'+html(item.meta[lang])+'</p>' : ''}
-      ${item.detail[lang] ? '<p>'+html(item.detail[lang])+'</p>' : ''}${posters.join('')}</li>`;
-  }
-  return `<section id="record" class="record container">
-    <div class="section-head"><h2>${zh(lang,'学术履历','Academic record')}</h2></div>
-    <div class="record-list">${['projects','patents','awards','conferences','service'].map(id => {
-      const section = profile.sections.find(item => item.id === id);
-      return `<details id="${id}" class="record-group">
-        <summary>${icon(icons[id])}<span>${html(section.title[lang])}</span><small>${section.items.length}</small>${icon('plus')}</summary>
-        <ul>${section.items.map(recordItem).join('')}</ul>
-      </details>`;
-    }).join('')}</div>
-  </section>`;
+  return renderRecord(lang, {sections:profile.sections, papers, figures, home:homePath(lang), paperPath, rel, html});
 }
 const publicUrl = file => siteURL + file.replace(/index\.html$/, '');
 function page(lang,file,body,p) {
@@ -301,7 +283,7 @@ ${metadata}
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="icon" href="${rel(file,'assets/images/monogram.svg')}"><link rel="stylesheet" href="${rel(file,'assets/styles/site.css')}"><script defer src="${rel(file,'assets/js/site.js')}"></script>
 <link rel="stylesheet" href="${rel(file,'assets/styles/quick-search.css')}"><script defer src="${rel(file,'assets/js/quick-search.js')}"></script>
-${p ? `<link rel="stylesheet" href="${rel(file,'assets/styles/paper-detail.css')}"><script defer src="${rel(file,'assets/js/paper-detail.js')}"></script>` : `<link rel="stylesheet" href="${rel(file,'assets/styles/stage.css')}"><link rel="stylesheet" href="${rel(file,'assets/styles/gallery.css')}"><script defer src="${rel(file,'assets/js/gallery.js')}"></script><script defer src="${rel(file,'assets/js/runner.js')}"></script><script defer src="${rel(file,'assets/js/duet.js')}"></script><script defer src="${rel(file,'assets/js/motion.js')}"></script>`}
+${p ? `<link rel="stylesheet" href="${rel(file,'assets/styles/paper-detail.css')}"><script defer src="${rel(file,'assets/js/paper-detail.js')}"></script>` : `<link rel="stylesheet" href="${rel(file,'assets/styles/record.css')}"><link rel="stylesheet" href="${rel(file,'assets/styles/stage.css')}"><link rel="stylesheet" href="${rel(file,'assets/styles/gallery.css')}"><script defer src="${rel(file,'assets/js/gallery.js')}"></script><script defer src="${rel(file,'assets/js/runner.js')}"></script><script defer src="${rel(file,'assets/js/duet.js')}"></script><script defer src="${rel(file,'assets/js/motion.js')}"></script>`}
 </head><body${p?'':' class="home"'}><a class="skip" href="#main">${zh(lang,'跳到正文','Skip to content')}</a>${topbar(lang,file,twin,!p)}<main id="main">${body}</main>
 <footer><div class="container foot"><span>© <a href="${rel(file,homePath(lang))}">${zh(lang,'吉昊宇 · Haoyu Ji 个人主页','Haoyu Ji · Academic Homepage')}</a></span><span>${html(profile.affiliation[lang])}</span><a href="#main">${zh(lang,'回到顶部','Back to top')}</a></div></footer></body></html>`;
 }

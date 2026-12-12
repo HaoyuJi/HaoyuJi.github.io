@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="432" viewBox="0 0 720 432">
+  <defs>
+    <pattern id="grain" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path d="M0 0h1v2H0z" fill="#080a0d" opacity=".075"/>
+      <path d="M1 2h2v1H1z" fill="#f4f1e9" opacity=".1"/>
+    </pattern>
+    <pattern id="dot" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="1.25" cy="1.25" r=".95" fill="#181a1c"/>
+      <circle cx="3.75" cy="3.75" r=".95" fill="#181a1c"/>
+    </pattern>
+    <pattern id="hatch" width="5" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+      <path d="M1 0v6" stroke="#30353b" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="lines" width="177" height="78" patternUnits="userSpaceOnUse">
+      <path d="M0 0h177v4H0zM0 11h151v4H0zM0 22h177v4H0zM0 33h169v4H0zM0 44h177v4H0zM0 55h172v4H0zM0 66h114v4H0z" fill="#848a8d"/>
+    </pattern>
+    <pattern id="rings" width="4" height="5" patternUnits="userSpaceOnUse">
+      <path d="M1 0v5" stroke="#f8f4e5" stroke-width=".85"/>
+    </pattern>
+    <path id="tip" d="M0 0Q61-13 129-74Q144-89 197-63L232-56V56L197 63Q144 89 129 74Q61 13 0 0Z"/>
+    <path id="handle" d="M212-78Q297-68 381-88L421-91H648V91H421L381 88Q297 68 212 78Z"/>
+  </defs>
+  <!-- Black register and the spread of manuscript folios -->
+  <path d="M0 0h720v432H0z" fill="#ff4027"/>
+  <path d="M0 0h255L0 119ZM720 93 248 432h472Z" fill="#111418"/>
+  <path d="M720 141 318 432h102L720 234Z" fill="#454c53"/>
+  <path d="M720 268 440 432h54L720 313Z" fill="#f4f1e9"/>
+  <path d="M720 281 454 432h9l257-148ZM720 355 538 432h182Z" fill="#ff4027"/>
+  <path d="M0 120 335 0M0 142 390 0M530 430 720 339" fill="none" stroke="#111418" stroke-width="3"/>
+  <path d="M436 0h71L0 305V219ZM720 313 505 432H477Z" fill="url(#dot)"/>
+  <path d="M-27 148 382-20 615 460H0Z" fill="#101317"/>
+  <path d="M-12 145 374-29 603 451H0Z" fill="#b6baba"/>
+  <path d="M-2 134 401-26 584 454H21Z" fill="#333a41"/>
+  <path d="M-5 120 406-18 577 453H42Z" fill="#d9d9d2"/>
+  <path d="M-4 115 415-21 563 454H53Z" fill="url(#hatch)" opacity=".66"/>
+  <g transform="translate(4 76) rotate(-12)">
+    <path d="M-4 4H457V535H-4Z" fill="#101317"/>
+    <path d="M0 0H458V535H0Z" fill="#f4f1e9"/>
+    <path d="M0 0H458V12H0Z" fill="#d5d5cf"/>
+    <path d="M25 34H431M26 106H432M26 335H431" stroke="#161d21" stroke-width="2"/>
+    <path d="M26 51h245v16H26ZM26 76H194v9H26ZM362 44h69v42h-69Z" fill="#1a1e22"/>
+    <path d="M26 92h117v2H26ZM362 81l40-33h15l-39 33Z" fill="#ff4027"/>
+    <path d="M35 126h177v187H35Zm0 223h177v133H35Zm212-223h177v98H247Zm0 223h177v133H247Z" fill="url(#lines)" opacity=".69"/>
+    <path d="M246 319v-83h186M246 251h186m-186 18h186m-186 18h186m-186 18h186" fill="none" stroke="#a3a6a4" stroke-width="1.5"/>
+    <path d="M248 256Q273 296 299 274T361 285Q390 315 425 258V318H248Z" fill="url(#dot)" opacity=".5"/>
+    <path d="M248 256Q273 296 299 274T361 285Q390 315 425 258" fill="none" stroke="#535960" stroke-width="4"/>
+    <path d="M248 265Q274 241 314 265T367 255Q400 229 425 243" fill="none" stroke="#ff4027" stroke-width="3"/>
+  </g>
+  <!-- Red brush stroke across the proof -->
+  <path d="M79 306Q155 201 403 54L600 0H432Q207 167 79 306Z" fill="#fffdf7" opacity=".51"/>
+  <path d="M72 213Q137 232 183 279C211 231 311 107 450 47Q337 109 228 283L195 333Q147 268 72 213Z" fill="#9d2016" opacity=".27"/>
+  <path d="M70 212Q129 215 183 266C215 213 312 103 458 39Q334 113 232 267L194 324Q141 253 70 212Z" fill="#ff4027"/>
+  <path d="M76 218Q145 242 189 294L193 317ZM224 259Q307 135 442 53Q325 135 227 269L195 316Z" fill="#c32718"/>
+  <path d="M211 216Q309 94 443 42Q321 96 211 216ZM131 206l-25-9q46 10 73 42ZM414 85l-18 7-33 30Z" fill="#ff4027"/>
+  <path d="M128 376Q224 324 304 308L358 302 311 315Q237 333 128 376ZM179 361Q259 325 320 315Q267 332 179 361Z" fill="#e83521"/>
+  <path d="M135 377Q276 320 346 307" fill="none" stroke="#ff4027" stroke-width="2"/>
+  <!-- Cast silhouette -->
+  <g transform="translate(358 303) rotate(-20) scale(1 .83)" fill="#14171c" opacity=".25">
+    <use href="#handle"/><use href="#tip"/>
+  </g>
+  <!-- Lacquered barrel and machined grip -->
+  <g transform="translate(356 304) rotate(-38)">
+    <use href="#handle" fill="#101317" stroke="#111418" stroke-width="7"/>
+    <path d="M218-77Q293-66 381-88L412-90H660V-78H410Q296-51 218-71Z" fill="#494f56"/>
+    <path d="M218-58Q294-49 391-70H635V-47H386Q297-31 218-42Z" fill="#393f46"/>
+    <path d="M217-56Q301-49 399-70H620V-65H400Q292-43 217-54Z" fill="#abb3b6"/>
+    <path d="M218-39Q306-29 380-42L401-46H613V-39H400Q309-18 218-35Z" fill="#22272d"/>
+    <path d="M218 69Q304 57 394 79H605V87H414L382 84Q291 66 218 77Z" fill="#ff4027"/>
+    <path d="M220 53Q308 38 388 58L412 65H607V76H409Q294 46 220 61Z" fill="#6c211d"/>
+    <path d="M217 19Q312 10 386 32V51Q300 31 217 42Z" fill="url(#dot)" opacity=".68"/>
+    <g stroke="#0f1216" stroke-width="4">
+      <path d="M374-88Q386 0 374 88H408Q424 0 408-88Z" fill="#a1aaaf"/>
+      <path d="M393-88Q404 0 393 88H406Q418 0 406-88Z" fill="#363d44"/>
+      <path d="M424-91Q437 2 424 91H432Q445 0 432-91Z" fill="#f4f1e9"/>
+    </g>
+    <path fill="#f4f1e9" d="M379-68H409L411-48H381Z"/>
+    <path fill="#ff4027" d="M379 53H410L409 72H378Z"/>
+    <path d="M232-76Q252 0 232 76H267Q284 0 267-76Z" fill="url(#rings)" opacity=".47"/>
+    <!-- Steel nib, the slit and engraved shoulders -->
+    <use href="#tip" fill="#e6e6e2" stroke="#111418" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M5 0Q79-4 147-2L232 6V56L197 63Q144 89 129 74Q61 13 5 0Z" fill="#69737d"/>
+    <path d="M5 0Q83 17 143 68L202 50Q170 52 132 39L47 4Z" fill="#23292e"/>
+    <path d="M9-1Q69-15 130-72Q156-82 188-65L131-57Q81-23 9-1Z" fill="#929b9f"/>
+    <path d="M24-4Q105-27 144-59L205-53V-43Q83-7 24-4Z" fill="#fffdf4"/>
+    <path d="M108 23 152 41 213 19V13L165 24Z" fill="url(#hatch)"/>
+    <path d="M130-35 166-53 200-42 164-47Z" fill="#394047"/>
+    <path d="M6 0H105" fill="none" stroke="#111418" stroke-width="4"/>
+    <path d="M68 0 143-48 203-37M68 0 143 48 203 37" fill="none" stroke="#14191c" stroke-width="2"/>
+    <path d="M91 0 162-34 201-24M91 0 162 34 201 24" fill="none" stroke="#14191c" stroke-width="1.6"/>
+    <path d="M198 0 164-23 126 0 164 23Z" fill="#14181d"/>
+    <path d="M191 0 164-14 137 0 164 15Z" fill="#f4f1e9"/>
+    <path d="M182 0 164-8 149 0 164 9Z" fill="#ff4027"/>
+    <circle cx="105" cy="0" r="14" fill="#f4f1e9" stroke="#13161a" stroke-width="2"/>
+    <circle cx="105" cy="0" r="10.5" fill="#0f1316"/>
+    <path d="M128-69Q150-78 191-60M128 69Q145 79 191 60" fill="none" stroke="#f4f1e9" stroke-width="2"/>
+    <path d="M206-82Q184 0 206 82H229Q211 0 229-82Z" fill="#949da4" stroke="#101317" stroke-width="6"/>
+    <path d="M205-66H225L221-42H201Z" fill="#fffdf4"/>
+    <path d="M199-8H218V43H201Z" fill="#424a51"/>
+    <path d="M206 79H227L224 61H203Z" fill="#e33323"/>
+    <path d="M192 0Q193 45 203 77M203-77Q194-52 192-13" fill="none" stroke="#12161b" stroke-width="5"/>
+    <path d="M-6 0 5-5 19 0 4 5Z" fill="#16191c"/>
+  </g>
+  <path d="M0 0h720v432H0z" fill="url(#grain)"/>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 432" width="720" height="432">
+  <defs>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle r="1.25" cx="2" cy="2" fill="#100e0d"/></pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V7" stroke="#f9f1e9" stroke-width="1.25"/></pattern>
+    <g id="leaf">
+      <path d="M0 19Q-39 4-33-52Q0-35 0 19Z M0 19Q0-26 30-35Q24 6 0 19Z" fill="#f6f1e3"/>
+      <path d="M0 19L-33-52Q0-35 0 19L30-35Q24 6 0 19Z" fill="#a0aaaf"/>
+    </g>
+    <g id="sprig">
+      <path d="M-30 210A218 218 0 0 1-136-174" fill="none" stroke="#ffefe3" stroke-width="3"/>
+    <use href="#leaf" transform="rotate(-60.0) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(-51.8) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(-43.6) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(-35.4) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(-27.2) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(-19.0) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(-10.8) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(-2.6) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(5.6) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(13.8) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(22.0) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(30.2) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(38.4) translate(-218 0)"/>
+    <use href="#leaf" transform="rotate(46.6) translate(-218 0)"/>
+    </g>
+  </defs>
+  <path fill="#111416" d="M0 0H720V432H0z"/>
+  <path fill="#2c3338" d="M0 388 566 0H720L14 432H0ZM720 129 86 432H380L720 182Z"/>
+  <path fill="url(#hatch)" opacity=".5" d="M0 0H287L0 177Z M720 432H346L720 249Z"/>
+  <path fill="#fa3b24" d="M0 230 442 0H720V127L142 432H0Z"/>
+  <path fill="#a31c13" d="M0 375 664 0 235 432H0Z"/>
+  <path fill="url(#dots)" opacity=".56" d="M0 388 271 129 428 275 630 0H720V34L137 432H0Z"/>
+  <path stroke="#ffebdc" stroke-width="2" d="M0 217 410 0M231 432 720 176M274 432 720 190"/>
+  <path fill="#0b0e10" d="M300 80 151 0H364L400 80 518 0H606L465 193 413 206Z"/>
+  <path fill="#ff4a2e" d="M165 0H302L398 126 313 178Z"/>
+  <path fill="#f7eee2" d="M193 0H210L319 133 305 141ZM451 0H576L425 160 357 126Z"/>
+  <path fill="#d32d1c" d="M511 0H548L404 166 386 142Z"/>
+  <g transform="translate(363 220) scale(1 .91)">
+    <use href="#sprig"/><use href="#sprig" transform="scale(-1 1)"/>
+  </g>
+  <g transform="translate(364 222) rotate(-12)">
+    <circle cy="11" r="162" fill="#080a0d"/>
+    <circle cy="8" r="156" fill="none" stroke="#aeaea3" stroke-width="9" stroke-dasharray="1 5"/>
+    <circle r="161" fill="#f9f3e5"/>
+    <path fill="#b1b8b8" d="M-132 92 105-122A161 161 0 0 1-132 92"/>
+    <circle r="151" fill="#101215"/>
+    <circle r="143" stroke="#f9f3e5" stroke-width="7" stroke-dasharray="2 4" fill="none"/>
+    <circle r="134" fill="#f83b23"/>
+    <path fill="#bf2415" d="M-102 87 96-93A134 134 0 0 1-102 87Z"/>
+    <circle r="127" fill="none" stroke="#fbe3c9" stroke-width="1.2"/>
+    <path fill="#131418" transform="translate(2 7) scale(1.05)" d="M0,-110 29,-40 105,-34 47,15 65,89 0,49 -65,89 -47,15 -105,-34 -29,-40Z"/>
+    <g>
+      <path fill="#fff9e9" d="M0 0L-29,-40 0,-110Z"/><path fill="#778188" d="M0 0L0,-110 29,-40Z"/>
+      <path fill="#fff9e9" d="M0 0L29,-40 105,-34Z"/><path fill="#c1c5c0" d="M0 0L105,-34 47,15Z"/>
+      <path fill="#fff9e9" d="M0 0L47,15 65,89Z"/><path fill="#62686c" d="M0 0L65,89 0,49Z"/>
+      <path fill="#fff9e9" d="M0 0L0,49 -65,89Z"/><path fill="#959da0" d="M0 0L-65,89 -47,15Z"/>
+      <path fill="#fff9e9" d="M0 0L-47,15 -105,-34Z"/><path fill="#c2c9c7" d="M0 0L-105,-34 -29,-40Z"/>
+    </g>
+  </g>
+  <path d="M108 238h24m-12-12v24m466-88h28m-14-14v28M332 30h12m-6-6v12M519 385h16m-8-8v16" stroke="#fff" stroke-width="2"/>
+  <path fill="#ff3b26" d="M24 206 182 103 125 139 24 188ZM579 310 720 236V252Z"/>
+  <path fill="url(#dots)" opacity=".13" d="M0 0H720V432H0z"/>
+</svg>

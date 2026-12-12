@@ -43,18 +43,31 @@
   function shareFigure(transition, otherUrl) {
     if (reduced.matches || !transition || !otherUrl) return;
     const path = new URL(otherUrl).pathname;
-    const figure = featured
-      ? [...document.querySelectorAll('.thumb')].find(a => a.pathname === path && a.offsetWidth)
-      : document.querySelector('.paper-mast .figure-trigger');
+    const figures = featured
+      ? [...document.querySelectorAll('.thumb, .record-group[open] .poster')]
+        .filter(link=>link.pathname===path)
+        .map(link=>link.matches('.poster') ? link.querySelector('img') : link)
+      : [document.querySelector('.paper-mast .figure-trigger')];
+    const figure = figures.find(node=>{
+      if (!node?.offsetWidth) return false;
+      const rect = node.getBoundingClientRect();
+      return rect.bottom >= header.offsetHeight && rect.top <= innerHeight;
+    });
     if (!figure) return;
-    const rect = figure.getBoundingClientRect();
-    if (rect.bottom < header.offsetHeight || rect.top > innerHeight) return;
     figure.style.viewTransitionName = 'paper-figure';
     const clean = () => figure.style.removeProperty('view-transition-name');
     transition.finished.then(clean, clean);
   }
   window.addEventListener('pageswap', e => shareFigure(e.viewTransition, e.activation?.entry.url));
   window.addEventListener('pagereveal', e => shareFigure(e.viewTransition, window.navigation?.activation?.from?.url));
+  // A fast history traversal can paint the destination before pagereveal.
+  // In that case the browser has restored the page and skipped the animation.
+  window.addEventListener('pageshow', () => {
+    if (window.navigation?.activation?.navigationType !== 'traverse') return;
+    document.activeViewTransition?.ready.catch(error => {
+      if (error.name !== 'AbortError' && error.name !== 'InvalidStateError') throw error;
+    });
+  });
   const nav = [...document.querySelectorAll('#main-nav a')];
   const navBar = document.querySelector('#main-nav');
   const wide = matchMedia('(min-width:781px)');
@@ -117,6 +130,7 @@
     const edge = header.offsetHeight + 46;
     const current = fraction > .998 ? sections.at(-1) :
       sections.filter(section => section.getBoundingClientRect().top <= edge).at(-1) || sections[0];
+    if (featured) followRecord();
     header.style.setProperty('--read', fraction);
     header.classList.toggle('scrolled', scrollY > 16);
     if (!featured) return;
@@ -204,10 +218,107 @@
     target.open = true;
     requestAnimationFrame(() => requestAnimationFrame(() => target.classList.remove('anchor-open')));
   }
+  // The desktop index illustrates the visible open group. Keyboard focus and
+  // pointer previews only override it while a section heading is being examined.
+  const record = document.querySelector('.record-list');
+  const groups = [...record.querySelectorAll('details')];
+  const index = document.querySelector('.record-index');
+  const keys = [...index.querySelectorAll('a')];
+  const prints = [...document.querySelectorAll('[data-art]')];
+  const fullIndex = matchMedia('(min-width:921px)');
+  let pinned, preview, shown;
+  function showPrint(group) {
+    const next = group || pinned || groups[0];
+    if (next === shown) return;
+    shown = next;
+    for (const print of prints) print.classList.toggle('current', print.dataset.art === shown.id);
+    for (const key of keys) {
+      if (key.hash === '#'+shown.id) key.setAttribute('aria-current','location');
+      else key.removeAttribute('aria-current');
+    }
+  }
+  function followRecord() {
+    if (!fullIndex.matches) return;
+    const bounds = record.getBoundingClientRect();
+    if (bounds.top > innerHeight || bounds.bottom < 0) return;
+    const open = groups.filter(group=>group.open);
+    const line = bounds.bottom <= innerHeight ? bounds.bottom : innerHeight * .39;
+    pinned = open.filter(group=>group.getBoundingClientRect().top<=line).at(-1) || open[0];
+    showPrint(preview);
+  }
+  index.hidden = false;
+  function previewGroup(group) {
+    preview = group;
+    showPrint(group);
+  }
+  for (const [i,group] of groups.entries()) {
+    const summary = group.querySelector('summary');
+    for (const control of [summary,keys[i]]) {
+      control.addEventListener('pointerenter',e=>{
+        if (e.pointerType==='mouse') previewGroup(group);
+      });
+      control.addEventListener('pointerleave',()=>previewGroup(null));
+      control.addEventListener('focus',()=>{
+        if (control.matches(':focus-visible')) previewGroup(group);
+      });
+      control.addEventListener('blur',()=>previewGroup(null));
+    }
+    group.addEventListener('toggle',followRecord);
+    summary.addEventListener('click',event=>{
+      if (event.defaultPrevented) return;
+      const opening = !group.open;
+      const hash = '#'+group.id;
+      const top = summary.getBoundingClientRect().top;
+      if (opening && (top > header.offsetHeight + 85 || top < header.offsetHeight)) {
+        // Open at full height before scrolling so even the last row has room.
+        event.preventDefault();
+        openSection(group);
+        summary.focus({preventScroll:true});
+        group.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
+      }
+      if (opening || location.hash === hash) {
+        history.replaceState(history.state,'',opening ? hash : '#record');
+        syncLanguageLink();
+      }
+    });
+  }
+
+  if (navigator.clipboard?.writeText) {
+    for (const button of record.querySelectorAll('.copy-patent')) {
+      button.hidden = false;
+      const number = button.previousElementSibling;
+      const label = button.getAttribute('aria-label');
+      let reset;
+      button.addEventListener('click',async()=>{
+        clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(number.textContent);
+          button.setAttribute('aria-label',zh ? '已复制专利号' : 'Patent number copied');
+          button.classList.add('copied');
+        } catch {
+          const range = document.createRange();
+          range.selectNodeContents(number);
+          document.getSelection().removeAllRanges();
+          document.getSelection().addRange(range);
+        }
+        reset = setTimeout(()=>{
+          button.classList.remove('copied');
+          button.setAttribute('aria-label',label);
+        },1800);
+      });
+    }
+  }
+
   function restoreView(event) {
     const params = new URLSearchParams(location.search);
     const target = document.getElementById(location.hash.slice(1));
-    if (target?.matches('details')) openSection(target);
+    if (target?.matches('.record-group')) {
+      openSection(target);
+      // A search result can change the hash before the closed group gains height.
+      if (event?.type==='hashchange') {
+        target.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
+      }
+    }
     const selectingList = ['#featured','#all','#first'].includes(location.hash);
     if (event && location.hash && !selectingList && event.type === 'hashchange') return;
     search.value = params.get('q') || '';

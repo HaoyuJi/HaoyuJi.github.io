@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="432" viewBox="0 0 720 432">
+  <defs>
+    <pattern id="stipple" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="1.3" cy="1.3" r=".95" fill="#141619"/>
+      <circle cx="3.8" cy="3.8" r=".95" fill="#141619"/>
+    </pattern>
+    <pattern id="flutes" width="9" height="12" patternUnits="userSpaceOnUse">
+      <path d="M5 0v12" stroke="#929a9f" opacity=".35"/>
+      <path d="M7 0v12" stroke="#090b0f" stroke-width="2"/>
+    </pattern>
+    <pattern id="ink" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path fill="#07090c" opacity=".07" d="M0 0h1v2H0z"/>
+      <path fill="#fff5e8" opacity=".11" d="M2 2h1v1H2z"/>
+    </pattern>
+    <clipPath id="projection"><path d="M409 74 690 22V248L409 265Z"/></clipPath>
+  </defs>
+  <!-- Proscenium and crossed beams -->
+  <path fill="#111418" d="M0 0H720V432H0z"/>
+  <path fill="#363d45" d="M0 183 323 0h102L0 289ZM0 12 151 0 0 52Z"/>
+  <path fill="#ff4027" d="M0 115 269 0h30L0 135ZM0 161 305 0h5L0 166Z"/>
+  <path fill="#22282e" d="M0 205 237 64v254L0 367Z"/>
+  <path fill="url(#flutes)" d="M0 205 237 64v254L0 367Z"/>
+  <path fill="#0c0f12" d="M0 212 275 34v28L0 223ZM12 202l10-6v158l-10 2ZM82 155l14-9v201l-14 3Z"/>
+  <path fill="#969ea4" d="M3 353 403 0h61L119 344Z"/>
+  <path fill="#f4f1e9" d="M55 352 432 0H720L377 317Z"/>
+  <path fill="#485059" d="M380 321 720 1V289Z"/>
+  <path fill="#191e22" d="M446 314 720 56v241Z"/>
+  <path fill="url(#stipple)" opacity=".42" d="M96 347 520 0H676L164 343Z"/>
+  <circle cx="274" cy="187" r="135" fill="#ff4027"/>
+  <path fill="#b32018" d="M139 187a135 135 0 0 0 252 67L203 302Z"/>
+  <g fill="none" stroke="#f4f1e9">
+    <path d="M0 334 386 0m-9 0L0 321M399 0 64 296" opacity=".55"/>
+    <path d="M142 248A145 145 0 0 1 325 51" stroke-dasharray="1 4" stroke-width="6"/>
+  </g>
+  <!-- Projected action signal -->
+  <path fill="#111418" d="M395 65 709 2v260l-314 14Z"/>
+  <path fill="#484f55" d="m395 65-8 8v194l8 9Z"/>
+  <path fill="#f4f1e9" d="M409 74 690 22V248L409 265Z"/>
+  <g clip-path="url(#projection)">
+    <path fill="#dfdcd5" d="M625 33 546 258l40 3L690 18Z"/>
+    <g fill="none" stroke="#a4a6a5" stroke-width="1" opacity=".7">
+      <path d="M446 72v176M477 65v180M512 60v182M552 49v191M597 40v198M647 29v206"/>
+      <path d="M421 112 677 70M421 142 677 106M421 175 677 144M421 208 677 186M421 241 677 229"/>
+    </g>
+    <path d="M425 207 Q443 213 457 189T489 201Q514 241 548 152T594 157Q613 222 637 133T692 75V272H425Z" fill="url(#stipple)" opacity=".6"/>
+    <path d="M425 207 Q443 213 457 189T489 201Q514 241 548 152T594 157Q613 222 637 133T692 75" fill="none" stroke="#1c242b" stroke-width="5"/>
+    <path d="M427 188Q448 208 470 161T515 168Q537 204 566 117T625 111Q642 160 665 82L701 18" fill="none" stroke="#ff4027" stroke-width="7"/>
+    <g fill="#ff4027" stroke="#f4f1e9" stroke-width="3">
+      <circle cx="470" cy="161" r="8"/><circle cx="566" cy="117" r="10"/><circle cx="665" cy="82" r="12"/>
+    </g>
+    <path fill="#111418" d="m425 95 71-12v5l-71 12Z"/>
+  </g>
+  <!-- Ascending stage -->
+  <path fill="#58616a" d="M0 352 720 294v138H0Z"/>
+  <path fill="#d8d8d4" d="M0 352 720 294v9L0 383Z"/>
+  <path fill="#15181c" d="M0 382 720 298v134H0Z"/>
+  <path fill="#ff4027" d="M0 399 720 304v15L0 429Z"/>
+  <path fill="#6f1410" d="M0 429 720 319v15L155 432H0Z"/>
+  <path fill="#c4c8c7" d="M215 432 720 342v10L333 432ZM479 432 720 375v7L543 432Z"/>
+  <path fill="#ff4027" d="M616 432 720 402v30Z"/>
+  <path fill="#343b42" d="m223 335 121-7 266-24-78 18-174 25Z"/>
+  <!-- Lecturer, right hand extended to the plot -->
+  <path fill="#101317" d="m314 152 20 7 33 25 40-34 18 19-46 52-15 5-13-4-45-25Z"/>
+  <path fill="#414950" d="m326 163 14 5 27 22 39-36-34 44-14 7-20-30Zm89 11-36 42-12 3 16-11Z"/>
+  <path fill="#f4f1e9" d="m404 151 8-6 16 17-6 7Z"/>
+  <path fill="#111418" d="m409 145 3-10 10-7 8-11 5-1-2 9 6-2 26-5 3 3-3 3-21 7 8 2-1 4-5 3 1 4-5 2v4l-9 2-9 9Z"/>
+  <path fill="#a7adb0" d="m413 140 11-10 6-10-2 10 30-9-33 13-7 9Z"/>
+  <path fill="#16191e" d="M260 120l-2 22-26 10-11 12-19 57 18 14 17-32 6 61 90-11 4-64-14-33-29-17-1-15Z"/>
+  <path fill="#4b535c" d="m250 144-18 12-10 42 15-19 8 43 12-21 15 12-22-38 12-7-5-17Zm62 8 9 14-3 18-9 31 18-44-6-13Z"/>
+  <path fill="#f4f1e9" d="m258 141 16 12 19-12 14 19-7 66-24-30Z"/>
+  <path fill="#bac2c5" d="m264 155 12 21 11-13 14 6-7-22-12 12Z"/>
+  <path fill="#c92519" d="m279 160 10-6 4 9-3 6 10 32-3 16-9-22-4-24Z"/>
+  <path fill="#080b10" d="m251 148 17 13 26 64-36-40 5-7-12-6Zm43-7 11 10 6 24-8 6 4 8-7 28 1-40Z"/>
+  <path fill="#e1e0db" d="m256 143 6-16 29 6 1 7-13 16Z"/>
+  <path fill="#0f1316" d="m253 116-5-11 2-17 13-14 19-4 19 6 9 11-3 10 1 9 6 9-6 4-1 6-3 3-1 8-15 1-11 11-16-15Z"/>
+  <path fill="#f4f1e9" d="m274 99 11-7 13-3 6 4 2 14 6 8-6 1-1 6-8 1 7 3-3 8-11 1-11-5-9-14-4-1-1-10 5-1 4 8Z"/>
+  <path fill="#6e757b" d="m275 100 11-7-2 14 8 12-4 9 13 4-2 2-20-5-8-16 5 2Zm19 2 10-2-4 5Z"/>
+  <path fill="#222831" d="m248 97 9-15 18-8 20 4-22 3 18 1-27 5-5 17Z"/>
+  <path d="m297 102 8-1-4 4Zm-49 95-2 25-26 7 1-9Z" fill="#111418"/>
+  <!-- Gooseneck and lectern -->
+  <path d="M339 225v-35q0-25-13-39l-6-7" fill="none" stroke="#101215" stroke-width="4"/>
+  <path d="m316 138 11 12" stroke="#0a0b0c" stroke-width="9" stroke-linecap="round"/>
+  <path fill="#0a0c0f" d="m181 218 168 6 24-7v22l-10 7-9 81 16 5v13l-154 19-27-8v-11l12-5-9-97-11-11Z"/>
+  <path fill="#434c55" d="m181 218 168 6 24-7-157-6Z"/>
+  <path fill="#f4f1e9" d="M181 218l168 6v3l-168-6Z"/>
+  <path fill="#20252a" d="m200 239 142 1-8 92-122 12Z"/>
+  <path fill="#ff4027" d="m200 239 142 1-1 13-131 76Z"/>
+  <path fill="#941c13" d="m346 236 18-6-11 98-15 6Z"/>
+  <path fill="url(#stipple)" opacity=".7" d="m219 239 91 1-103 65Z"/>
+  <path fill="#7a858d" d="m189 345 149-14 15-4 17 5-155 19Z"/>
+  <path fill="#b2babd" d="M189 345l26 6 155-19v2l-155 20-26-7Z"/>
+  <path fill="#0c1014" d="m205 215 8-12 26 2 1 5-4 4 11 6-4 3-19-3-3 5-14-2Z"/>
+  <path fill="#c5c6c2" d="m216 212 9-4 12 5-10-1-2 4Z"/>
+  <path fill="url(#ink)" d="M0 0h720v432H0z"/>
+</svg>

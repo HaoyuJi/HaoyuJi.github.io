@@ -21,6 +21,7 @@ npm run dev
 | 双语个人资料、项目、专利、奖项、会议与服务 | `assets/js/profile-data.js` |
 | 论文题名、作者、会刊、列表短介绍（`summaryZh`、`summaryEn`）、详情简介、链接 | `assets/js/papers-data.js` |
 | 论文插图、图注和图片来源 | `assets/js/figure-data.js`、`assets/images/research/` |
+| 学术履历排版、分栏与栏目插画 | `scripts/academic-record.mjs`、`assets/styles/record.css`、`assets/images/record/` |
 | 页面结构、首页代表作顺序 | `scripts/build.mjs` |
 | 首屏时间轴、自动旋转与切换 | `assets/js/motion.js`、`assets/styles/stage.css` |
 | 三维网格与骨架、单人步态、双人互动 | `assets/js/runner.js`、`assets/js/duet.js` |
@@ -32,6 +33,8 @@ npm run dev
 | 版式、响应式样式 | `assets/styles/site.css`、`assets/styles/paper-detail.css` |
 
 每篇论文使用固定的 `id` 生成独立页面及对应英文版。给论文添加图片时，在图注数据中使用同一 `id`。主页和论文正文均在构建时生成，可直接分享、检索，或关闭 JavaScript 阅读。
+
+学术履历中的项目、专利、学年荣誉、竞赛奖项、会议和学术服务使用独立字段。会议报告的 `presentations` 填写论文 `id`，构建时将自动使用对应的题名、封面与详情链接。可以通过 `#projects`、`#patents`、`#awards`、`#conferences`、`#service` 直接打开中英文页面的相应栏目。
 
 首页数字由论文与学术履历数据自动统计。代表作由 `selected` 指定。[中文封面墙](https://haoyuji.github.io/#covers)和[英文封面墙](https://haoyuji.github.io/en/#covers)按全部论文的顺序展示。
 

@@ -1,24 +1,8 @@
 (() => {
   const bilingual = (zh, en) => ({ zh, en });
 
-  function entry(zhTitle, enTitle, zhMeta, enMeta, zhDetail = "", enDetail = "") {
-    return {
-      title: bilingual(zhTitle, enTitle),
-      meta: bilingual(zhMeta, enMeta),
-      detail: bilingual(zhDetail, enDetail)
-    };
-  }
-
   function patent(zh, en, number, date, status, type = "invention") {
-    const kind = type === "invention"
-      ? bilingual("发明专利", "Invention patent")
-      : bilingual("实用新型专利", "Utility model");
-    const event = status === "granted"
-      ? bilingual("授权", "Granted")
-      : bilingual("公开", "Application published");
-    return entry(zh, en, number, number,
-      `${kind.zh} · ${date} ${event.zh}`,
-      `${kind.en} · ${event.en} ${date}`);
+    return {title: bilingual(zh, en), number, date, status, type};
   }
 
   const patents = [
@@ -57,113 +41,146 @@
       "CN215012747U", "2021-12-07", "granted", "utility")
   ];
 
+  function project(symbol, title, sponsor, number, budget, status, detail) {
+    return {symbol, title, sponsor, number, budget, status, detail};
+  }
   const projects = [
-    entry("孤独症诊疗无创脑机接口系统合作研究",
-      "Noninvasive brain–computer interfaces for autism diagnosis and treatment",
-      "国家重点研发计划 · 2025YFE0218500 · 579 万元 · 在研",
-      "National Key R&D Program of China · 2025YFE0218500 · CNY 5.79 million · Ongoing",
-      "作为项目组学生成员，参与搭建孤独症评估与干预系统。",
-      "I help build the project’s autism assessment and intervention system."),
-    entry("面向多元社交场景的孤独症儿童行为分析方法研究",
-      "Behavior analysis for children with autism across social settings",
-      "国家自然科学基金青年科学基金项目 · 62503139 · 30 万元 · 在研",
-      "NSFC Young Scientists Fund · 62503139 · CNY 300,000 · Ongoing",
-      "作为学生技术负责人，参与构建自动化行为分割模型。",
-      "As the student technical lead, I help develop models for automated behavioral segmentation."),
-    entry("基于动作分割的孤独症行为分析方法研究",
-      "Action segmentation for behavioral analysis in autism",
-      "深圳市科技重大专项 · JCYJ20240813105137049 · 30 万元 · 在研",
-      "Shenzhen Science and Technology Program · JCYJ20240813105137049 · CNY 300,000 · Ongoing",
-      "作为学生技术负责人，参与实现面向儿童孤独症筛查的行为分割方法。",
-      "As the student technical lead, I help implement behavioral segmentation for childhood autism screening."),
-    entry("面向家庭环境的孤独症儿童社交能力干预关键技术",
-      "Technologies for home-based social skills interventions for children with autism",
-      "国家自然科学基金国际合作与交流项目 · 62261160652 · 185 万元 · 已结项",
-      "NSFC International Cooperation and Exchange Program · 62261160652 · CNY 1.85 million · Completed",
-      "作为主要学生负责人，协调项目实施，搭建数据采集系统并实现自动化评估与分析。",
-      "As the student lead, I coordinated the project, built the data acquisition system and implemented automated assessment and analysis."),
-    entry("面向孤独症早期诊疗的机器辅助系统关键技术研究",
-      "Machine-assisted systems for early autism diagnosis and intervention",
-      "国家自然科学基金重点项目 · 61733011 · 278 万元 · 已结项",
-      "NSFC Key Program · 61733011 · CNY 2.78 million · Completed",
-      "作为学生技术负责人，统筹搭建沉浸式干预系统，使用 Unity 设计游戏任务并搭建数据采集与分析平台。",
-      "As the student technical lead, I coordinated development of the immersive intervention system, designed game-based tasks in Unity and built the data acquisition and analysis platform."),
-    entry("弱机能状态的认知识别与行为意图理解技术",
-      "Recognizing cognitive states and inferring behavioral intent under reduced functional capacity",
-      "国家重点研发计划课题 · 2022VFB4703201 · 207 万元 · 已结项",
-      "National Key R&D Program of China · 2022VFB4703201 · CNY 2.07 million · Completed",
-      "作为项目组学生成员，参与建立行为分析模型并构建综合分析软件。",
-      "I contributed to the behavioral analysis models and helped build the integrated analysis software.")
+    project("brain", bilingual("孤独症诊疗无创脑机接口系统合作研究",
+      "Noninvasive brain–computer interfaces for autism diagnosis and treatment"),
+      bilingual("国家重点研发计划", "National Key R&D Program of China"),
+      "2025YFE0218500", bilingual("579 万元", "CNY 5.79 million"), "ongoing",
+      bilingual("作为项目组学生成员，参与搭建孤独症评估与干预系统。",
+        "I help build the project’s autism assessment and intervention system.")),
+    project("network", bilingual("面向多元社交场景的孤独症儿童行为分析方法研究",
+      "Behavior analysis for children with autism across social settings"),
+      bilingual("国家自然科学基金青年科学基金项目", "NSFC Young Scientists Fund"),
+      "62503139", bilingual("30 万元", "CNY 300,000"), "ongoing",
+      bilingual("作为学生技术负责人，参与构建自动化行为分割模型。",
+        "As the student technical lead, I help develop models for automated behavioral segmentation.")),
+    project("motion", bilingual("基于动作分割的孤独症行为分析方法研究",
+      "Action segmentation for behavioral analysis in autism"),
+      bilingual("深圳市科技重大专项", "Shenzhen Science and Technology Program"),
+      "JCYJ20240813105137049", bilingual("30 万元", "CNY 300,000"), "ongoing",
+      bilingual("作为学生技术负责人，参与实现面向儿童孤独症筛查的行为分割方法。",
+        "As the student technical lead, I help implement behavioral segmentation for childhood autism screening.")),
+    project("home", bilingual("面向家庭环境的孤独症儿童社交能力干预关键技术",
+      "Technologies for home-based social skills interventions for children with autism"),
+      bilingual("国家自然科学基金国际合作与交流项目", "NSFC International Cooperation and Exchange Program"),
+      "62261160652", bilingual("185 万元", "CNY 1.85 million"), "completed",
+      bilingual("作为主要学生负责人，协调项目实施，搭建数据采集系统并实现自动化评估与分析。",
+        "As the student lead, I coordinated the project, built the data acquisition system and implemented automated assessment and analysis.")),
+    project("display", bilingual("面向孤独症早期诊疗的机器辅助系统关键技术研究",
+      "Machine-assisted systems for early autism diagnosis and intervention"),
+      bilingual("国家自然科学基金重点项目", "NSFC Key Program"),
+      "61733011", bilingual("278 万元", "CNY 2.78 million"), "completed",
+      bilingual("作为学生技术负责人，统筹搭建沉浸式干预系统，使用 Unity 设计游戏任务并搭建数据采集与分析平台。",
+        "As the student technical lead, I coordinated development of the immersive intervention system, designed game-based tasks in Unity and built the data acquisition and analysis platform.")),
+    project("eye", bilingual("弱机能状态的认知识别与行为意图理解技术",
+      "Recognizing cognitive states and inferring behavioral intent under reduced functional capacity"),
+      bilingual("国家重点研发计划课题", "National Key R&D Program of China"),
+      "2022VFB4703201", bilingual("207 万元", "CNY 2.07 million"), "completed",
+      bilingual("作为项目组学生成员，参与建立行为分析模型并构建综合分析软件。",
+        "I contributed to the behavioral analysis models and helped build the integrated analysis software."))
   ];
 
-  function honor(zh, en, year) {
-    return entry(zh, en, year, year);
-  }
+  const honor = (period, ...distinctions) => ({period, distinctions});
+  const prize = (zh, en, ...distinctions) => ({title: bilingual(zh, en), distinctions});
   const awards = [
-    honor("优秀学生、优秀团员", "Outstanding Student and Outstanding Youth League Member", "2025–2026"),
-    honor("中国科协青年科技人才培育工程博士生专项计划、比亚迪奖学金、优秀团员",
-      "CAST doctoral program for young researchers, BYD Scholarship and Outstanding Youth League Member", "2024–2025"),
-    honor("国家奖学金、研究生特等奖学金、优秀学生、优秀团员",
-      "National Scholarship, Special Graduate Scholarship, Outstanding Student and Outstanding Youth League Member", "2023–2024"),
-    honor("研究生特等奖学金、优秀学生", "Special Graduate Scholarship and Outstanding Student", "2022–2023"),
-    honor("中国海洋大学荣誉学士、山东省优秀毕业生、校优秀毕业生",
-      "Honors Bachelor’s Degree from Ocean University of China, Outstanding Graduate of Shandong Province and University Outstanding Graduate", "2021–2022"),
-    honor("国家奖学金、综合类一等奖学金、优秀学生",
-      "National Scholarship, First-Class Comprehensive Scholarship and Outstanding Student", "2020–2021"),
-    honor("国家奖学金、综合类一等奖学金、优秀学生",
-      "National Scholarship, First-Class Comprehensive Scholarship and Outstanding Student", "2019–2020"),
-    honor("青岛双瑞奖学金、学习优秀一等奖学金、科技创新奖学金",
-      "Qingdao SunRui Scholarship, First-Class Academic Excellence Scholarship and Science and Technology Innovation Scholarship", "2018–2019"),
-    entry("第十二届“挑战杯”中国大学生创业计划竞赛", "12th Challenge Cup China College Students’ Entrepreneurship Competition",
-      "国家级银奖、省级金奖", "National silver medal and provincial gold medal"),
-    entry("第十三届“挑战杯”中国大学生创业计划竞赛", "13th Challenge Cup China College Students’ Entrepreneurship Competition",
-      "省级铜奖", "Provincial bronze medal"),
-    entry("第十届全国海洋航行器设计与制作大赛（A2 类）", "10th National Marine Vehicle Design and Construction Competition, category A2",
-      "国家级二等奖、省级二等奖", "National second prize and provincial second prize"),
-    entry("第十届全国海洋航行器设计与制作大赛（B2 类）", "10th National Marine Vehicle Design and Construction Competition, category B2",
-      "国家级二等奖、省级二等奖", "National second prize and provincial second prize"),
-    entry("第十六届全国环境友好科技竞赛", "16th National Environmentally Friendly Science and Technology Competition",
-      "国家级三等奖、华北赛区一等奖", "National third prize and North China regional first prize")
+    honor("2025–2026",
+      bilingual("优秀学生", "Outstanding Student"),
+      bilingual("优秀团员", "Outstanding Youth League Member")),
+    honor("2024–2025",
+      bilingual("中国科协青年科技人才培育工程博士生专项计划", "CAST doctoral program for young researchers"),
+      bilingual("比亚迪奖学金", "BYD Scholarship"),
+      bilingual("优秀团员", "Outstanding Youth League Member")),
+    honor("2023–2024",
+      bilingual("国家奖学金", "National Scholarship"),
+      bilingual("研究生特等奖学金", "Special Graduate Scholarship"),
+      bilingual("优秀学生", "Outstanding Student"),
+      bilingual("优秀团员", "Outstanding Youth League Member")),
+    honor("2022–2023",
+      bilingual("研究生特等奖学金", "Special Graduate Scholarship"),
+      bilingual("优秀学生", "Outstanding Student")),
+    honor("2021–2022",
+      bilingual("中国海洋大学荣誉学士", "Honors Bachelor’s Degree from Ocean University of China"),
+      bilingual("山东省优秀毕业生", "Outstanding Graduate of Shandong Province"),
+      bilingual("校优秀毕业生", "University Outstanding Graduate")),
+    honor("2020–2021",
+      bilingual("国家奖学金", "National Scholarship"),
+      bilingual("综合类一等奖学金", "First-Class Comprehensive Scholarship"),
+      bilingual("优秀学生", "Outstanding Student")),
+    honor("2019–2020",
+      bilingual("国家奖学金", "National Scholarship"),
+      bilingual("综合类一等奖学金", "First-Class Comprehensive Scholarship"),
+      bilingual("优秀学生", "Outstanding Student")),
+    honor("2018–2019",
+      bilingual("青岛双瑞奖学金", "Qingdao SunRui Scholarship"),
+      bilingual("学习优秀一等奖学金", "First-Class Academic Excellence Scholarship"),
+      bilingual("科技创新奖学金", "Science and Technology Innovation Scholarship")),
+    prize("第十二届“挑战杯”中国大学生创业计划竞赛", "12th Challenge Cup China College Students’ Entrepreneurship Competition",
+      bilingual("国家级银奖", "National silver medal"),
+      bilingual("省级金奖", "Provincial gold medal")),
+    prize("第十三届“挑战杯”中国大学生创业计划竞赛", "13th Challenge Cup China College Students’ Entrepreneurship Competition",
+      bilingual("省级铜奖", "Provincial bronze medal")),
+    prize("第十届全国海洋航行器设计与制作大赛（A2 类）", "10th National Marine Vehicle Design and Construction Competition, category A2",
+      bilingual("国家级二等奖", "National second prize"),
+      bilingual("省级二等奖", "Provincial second prize")),
+    prize("第十届全国海洋航行器设计与制作大赛（B2 类）", "10th National Marine Vehicle Design and Construction Competition, category B2",
+      bilingual("国家级二等奖", "National second prize"),
+      bilingual("省级二等奖", "Provincial second prize")),
+    prize("第十六届全国环境友好科技竞赛", "16th National Environmentally Friendly Science and Technology Competition",
+      bilingual("国家级三等奖", "National third prize"),
+      bilingual("华北赛区一等奖", "North China regional first prize"))
   ];
 
   const iciraSession = "Pattern Analysis and Machine Intelligence: Vision, Language, Multimodal Learning, and Applications";
 
+  function conference(year, location, role, title, presentations = [], detail) {
+    return {year, location, role, title, presentations, detail};
+  }
   const conferences = [
-    entry("IEEE/RSJ 智能机器人与系统国际会议（IROS）", "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
-      "2026 · 美国匹兹堡 · 参会", "2026 · Pittsburgh, USA · Attendee"),
-    { ...entry("IEEE/CVF 计算机视觉与模式识别会议（CVPR）", "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
-      "2026 · 美国丹佛 · 两项海报报告", "2026 · Denver, USA · Two poster presentations"), posters: ["lady", "spectral-scalpel"] },
-    entry("欧洲计算机视觉会议（ECCV）", "European Conference on Computer Vision (ECCV)",
-      "2026 · 瑞典马尔默 · 海报报告", "2026 · Malmö, Sweden · Poster",
-      "PhysFlowNet: Learning Canonical Latent Manifolds via Spatio-Spectral Physics Priors for Underwater Object Detection",
-      "PhysFlowNet: Learning Canonical Latent Manifolds via Spatio-Spectral Physics Priors for Underwater Object Detection"),
-    entry("中国自动化大会暨中国自动化学会成立 65 周年", "Chinese Automation Congress and the 65th Anniversary of the Chinese Association of Automation",
-      "2026 · 中国北京 · 参会", "2026 · Beijing, China · Attendee"),
-    entry("国际智能机器人与应用会议（ICIRA）", "International Conference on Intelligent Robotics and Applications (ICIRA)",
-      "2025 · 日本冈山 · 分会主席", "2025 · Okayama, Japan · Session chair",
-      "主持第 14 专题分会“模式分析与机器智能：视觉、语言、多模态学习及其应用”。",
-      "Chaired Special Session 14, “" + iciraSession + ".”"),
-    entry("第三届中国图象图形学学会情感智能大会", "3rd Conference on Affective Intelligence of the China Society of Image and Graphics",
-      "2025 · 中国深圳 · 参会", "2025 · Shenzhen, China · Attendee"),
-    entry("欧洲计算机视觉会议（ECCV）", "European Conference on Computer Vision (ECCV)",
-      "2024 · 意大利米兰 · 海报报告", "2024 · Milan, Italy · Poster",
-      "Language-Assisted Skeleton Action Understanding for Skeleton-Based Temporal Action Segmentation",
-      "Language-Assisted Skeleton Action Understanding for Skeleton-Based Temporal Action Segmentation"),
-    entry("第五届机器人学术年会", "5th Annual Academic Conference on Robotics",
-      "2024 · 中国西安 · 参会", "2024 · Xi’an, China · Attendee"),
-    entry("国际机器学习与控制论会议（ICMLC）", "International Conference on Machine Learning and Cybernetics (ICMLC)",
-      "2023 · 澳大利亚阿德莱德 · 口头报告", "2023 · Adelaide, Australia · Oral presentation",
-      "A Humanoid Robot to Assess the Affective Imitative Expression Abilities of Children with Autism Spectrum Disorder",
-      "A Humanoid Robot to Assess the Affective Imitative Expression Abilities of Children with Autism Spectrum Disorder")
+    conference(2026, bilingual("美国匹兹堡", "Pittsburgh, USA"), "attend",
+      bilingual("IEEE/RSJ 智能机器人与系统国际会议（IROS）", "IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)")),
+    conference(2026, bilingual("美国丹佛", "Denver, USA"), "poster",
+      bilingual("IEEE/CVF 计算机视觉与模式识别会议（CVPR）", "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)"), ["lady", "spectral-scalpel"]),
+    conference(2026, bilingual("瑞典马尔默", "Malmö, Sweden"), "poster",
+      bilingual("欧洲计算机视觉会议（ECCV）", "European Conference on Computer Vision (ECCV)"), ["physflownet"]),
+    conference(2026, bilingual("中国北京", "Beijing, China"), "attend",
+      bilingual("中国自动化大会暨中国自动化学会成立 65 周年", "Chinese Automation Congress and the 65th Anniversary of the Chinese Association of Automation")),
+    conference(2025, bilingual("日本冈山", "Okayama, Japan"), "chair",
+      bilingual("国际智能机器人与应用会议（ICIRA）", "International Conference on Intelligent Robotics and Applications (ICIRA)"), [],
+      bilingual("主持第 14 专题分会“模式分析与机器智能：视觉、语言、多模态学习及其应用”。",
+        "Chaired Special Session 14, “" + iciraSession + ".”")),
+    conference(2025, bilingual("中国深圳", "Shenzhen, China"), "attend",
+      bilingual("第三届中国图象图形学学会情感智能大会", "3rd Conference on Affective Intelligence of the China Society of Image and Graphics")),
+    conference(2024, bilingual("意大利米兰", "Milan, Italy"), "poster",
+      bilingual("欧洲计算机视觉会议（ECCV）", "European Conference on Computer Vision (ECCV)"), ["lasau"]),
+    conference(2024, bilingual("中国西安", "Xi’an, China"), "attend",
+      bilingual("第五届机器人学术年会", "5th Annual Academic Conference on Robotics")),
+    conference(2023, bilingual("澳大利亚阿德莱德", "Adelaide, Australia"), "talk",
+      bilingual("国际机器学习与控制论会议（ICMLC）", "International Conference on Machine Learning and Cybernetics (ICMLC)"), ["affective-imitation"])
   ];
 
-  const reviewVenues = "IEEE Transactions on Multimedia, ACM Multimedia, Informatics and Health, IEEE/CAA Journal of Automatica Sinica, Computer Vision and Image Understanding, Displays";
   const service = [
-    entry("分会主席", "Session chair", "ICIRA 2025 · 第 14 专题分会", "ICIRA 2025 · Special Session 14",
-      "模式分析与机器智能：视觉、语言、多模态学习及其应用", iciraSession),
-    entry("期刊与会议审稿", "Journal and conference reviewer", "", "", reviewVenues, reviewVenues),
-    entry("学会会员", "Professional memberships", "", "",
-      "IEEE 学生会员、中国自动化学会会员", "Student member of IEEE and member of the Chinese Association of Automation")
+    {
+      symbol: "chair", title: bilingual("分会主席", "Session chair"),
+      session: bilingual("ICIRA 2025 · 第 14 专题分会", "ICIRA 2025 · Special Session 14"),
+      detail: bilingual("模式分析与机器智能：视觉、语言、多模态学习及其应用", iciraSession)
+    },
+    {
+      symbol: "review", title: bilingual("期刊与会议审稿", "Journal and conference reviewer"),
+      venues: [
+        "IEEE Transactions on Multimedia", "ACM Multimedia", "Informatics and Health",
+        "IEEE/CAA Journal of Automatica Sinica", "Computer Vision and Image Understanding", "Displays"
+      ]
+    },
+    {
+      symbol: "members", title: bilingual("学会会员", "Professional memberships"),
+      memberships: [
+        bilingual("IEEE 学生会员", "Student member of IEEE"),
+        bilingual("中国自动化学会会员", "Member of the Chinese Association of Automation")
+      ]
+    }
   ];
 
   window.PROFILE_DATA = {
