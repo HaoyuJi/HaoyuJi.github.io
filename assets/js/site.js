@@ -7,6 +7,34 @@
   }
   const zh = document.documentElement.lang.startsWith('zh');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Let readers pause only the ambient layers, independently of the 3D study.
+  const flowControl = document.querySelector('.flow-control');
+  const flowKey = 'haoyuji.flowPaused';
+  function setFlow(paused) {
+    flowControl.classList.toggle('paused',paused);
+    document.body.classList.toggle('flow-paused',paused || document.hidden);
+  }
+  function restoreFlow() {
+    let paused = flowControl.classList.contains('paused');
+    try { paused = localStorage.getItem(flowKey)==='1'; } catch {}
+    setFlow(paused);
+  }
+  restoreFlow();
+  flowControl.hidden = false;
+  flowControl.addEventListener('click',()=>{
+    const paused = !flowControl.classList.contains('paused');
+    setFlow(paused);
+    try { localStorage.setItem(flowKey,paused?'1':'0'); } catch {}
+  });
+  window.addEventListener('pageshow',restoreFlow);
+  document.addEventListener('visibilitychange',restoreFlow);
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry])=>{
+      entry.target.classList.toggle('still',!entry.isIntersecting);
+    });
+    observer.observe(document.querySelector('.hero .flow, .paper-mast .flow'));
+  }
+
   const menu = document.querySelector('.mobile-menu');
   const header = document.querySelector('.topbar');
   const switcher = document.querySelector('[data-lang-switch]');

@@ -7,7 +7,6 @@
   --paper-accent:var(--accent);
   --paper-rule:var(--rule);
   color:var(--paper-ink);
-  background:var(--page);
 }
 
 /* A publication's place in the complete, chronologically sorted list. */

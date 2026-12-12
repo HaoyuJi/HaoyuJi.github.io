@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 800" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="ink" x1="0" x2="1600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fe3c24"/>
+      <stop offset=".16" stop-color="#fa3f22"/>
+      <stop offset=".32" stop-color="#ff713d" stop-opacity=".65"/>
+      <stop offset=".46" stop-color="#f2936d" stop-opacity=".27"/>
+      <stop offset=".61" stop-color="#b5ada9" stop-opacity=".35"/>
+      <stop offset=".79" stop-color="#7898b1" stop-opacity=".88"/>
+      <stop offset="1" stop-color="#496a87"/>
+    </linearGradient>
+    <linearGradient id="glint" x1="0" x2="1600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff5441"/>
+      <stop offset=".13" stop-color="#ff9663"/>
+      <stop offset=".29" stop-color="#ffdcac" stop-opacity=".75"/>
+      <stop offset=".49" stop-color="#ffd4b9" stop-opacity=".11"/>
+      <stop offset=".75" stop-color="#fffdf5" stop-opacity=".64"/>
+      <stop offset="1" stop-color="#b2e2ff"/>
+    </linearGradient>
+    <path id="crest" d="M-100 537C126 545 185 195 486 324S783 680 1080 461 1409 129 1700 308"/>
+    <path id="wake" d="M-100 671C161 365 232 293 490 387S807 604 1072 380 1351 232 1700 528"/>
+  </defs>
+  <!-- Nested strokes feather the curves without a live blur filter. -->
+  <g stroke="url(#ink)">
+    <use href="#crest" stroke-width="256" opacity=".008"/>
+    <use href="#crest" stroke-width="224" opacity=".015"/>
+    <use href="#crest" stroke-width="198" opacity=".023"/>
+    <use href="#crest" stroke-width="177" opacity=".035"/>
+    <use href="#crest" stroke-width="158" opacity=".042"/>
+    <use href="#crest" stroke-width="141" opacity=".048"/>
+    <use href="#crest" stroke-width="126" opacity=".054"/>
+    <use href="#crest" stroke-width="113" opacity=".060"/>
+    <use href="#crest" stroke-width="100" opacity=".066"/>
+    <use href="#crest" stroke-width="90" opacity=".066"/>
+    <use href="#crest" stroke-width="80" opacity=".062"/>
+    <use href="#crest" stroke-width="70" opacity=".060"/>
+    <use href="#crest" stroke-width="62" opacity=".066"/>
+    <use href="#crest" stroke-width="55" opacity=".082"/>
+    <use href="#crest" stroke-width="49" opacity=".100"/>
+    <use href="#crest" stroke-width="44" opacity=".117"/>
+    <use href="#crest" stroke-width="39" opacity=".130"/>
+    <use href="#crest" stroke-width="35" opacity=".145"/>
+    <use href="#crest" stroke-width="31" opacity=".157"/>
+    <use href="#crest" stroke-width="27" opacity=".145"/>
+    <use href="#crest" stroke-width="23" opacity=".140"/>
+    <use href="#crest" stroke-width="19" opacity=".134"/>
+    <use href="#crest" stroke-width="15" opacity=".120"/>
+    <use href="#crest" stroke-width="11" opacity=".090"/>
+    <use href="#crest" stroke-width="7" opacity=".050"/>
+    <use href="#crest" stroke-width="3" opacity=".030"/>
+    <use href="#wake" stroke-width="179" opacity=".004"/>
+    <use href="#wake" stroke-width="157" opacity=".007"/>
+    <use href="#wake" stroke-width="139" opacity=".011"/>
+    <use href="#wake" stroke-width="124" opacity=".018"/>
+    <use href="#wake" stroke-width="111" opacity=".021"/>
+    <use href="#wake" stroke-width="99" opacity=".024"/>
+    <use href="#wake" stroke-width="88" opacity=".027"/>
+    <use href="#wake" stroke-width="79" opacity=".030"/>
+    <use href="#wake" stroke-width="70" opacity=".033"/>
+    <use href="#wake" stroke-width="63" opacity=".033"/>
+    <use href="#wake" stroke-width="56" opacity=".031"/>
+    <use href="#wake" stroke-width="49" opacity=".030"/>
+    <use href="#wake" stroke-width="43" opacity=".033"/>
+    <use href="#wake" stroke-width="39" opacity=".041"/>
+    <use href="#wake" stroke-width="34" opacity=".050"/>
+    <use href="#wake" stroke-width="31" opacity=".059"/>
+    <use href="#wake" stroke-width="27" opacity=".065"/>
+    <use href="#wake" stroke-width="25" opacity=".072"/>
+    <use href="#wake" stroke-width="22" opacity=".079"/>
+    <use href="#wake" stroke-width="19" opacity=".072"/>
+    <use href="#wake" stroke-width="16" opacity=".070"/>
+    <use href="#wake" stroke-width="13" opacity=".067"/>
+    <use href="#wake" stroke-width="11" opacity=".060"/>
+    <use href="#wake" stroke-width="8" opacity=".045"/>
+    <use href="#wake" stroke-width="5" opacity=".025"/>
+    <use href="#wake" stroke-width="2" opacity=".015"/>
+  </g>
+  <path d="M-100 537C126 545 185 195 486 324S783 680 1080 461 1409 129 1700 308
+           C1351 232 1317 179 1072 380S748 480 490 387 161 365-100 671Z"
+        fill="url(#ink)" opacity=".18"/>
+  <g stroke="url(#glint)">
+    <use href="#crest" stroke-width="2.2" opacity=".94"/>
+    <path d="M-100 553C136 510 191 206 487 331S784 673 1079 453 1403 137 1700 332" stroke-width="1.4" opacity=".66"/>
+    <path d="M-100 577C140 489 200 220 488 341S788 657 1078 441 1394 154 1700 367" stroke-width="1.2" opacity=".56"/>
+    <path d="M-100 611C152 450 212 254 489 361S793 634 1076 419 1378 182 1700 426" opacity=".44"/>
+    <use href="#wake" stroke-width="1.4" opacity=".55"/>
+  </g>
+</svg>

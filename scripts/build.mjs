@@ -105,6 +105,7 @@ function hero(lang, file) {
   const mailLabel = zh(lang,'复制邮箱地址','Copy email address');
   const playLabel = zh(lang,'播放动作分割示意','Play the segmentation sequence');
   return `<section class="hero" id="about">
+    <div class="flow" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div class="intro">
         <div class="identity">
@@ -284,8 +285,16 @@ ${metadata}
 <link rel="icon" href="${rel(file,'assets/images/monogram.svg')}"><link rel="stylesheet" href="${rel(file,'assets/styles/site.css')}"><script defer src="${rel(file,'assets/js/site.js')}"></script>
 <link rel="stylesheet" href="${rel(file,'assets/styles/quick-search.css')}"><script defer src="${rel(file,'assets/js/quick-search.js')}"></script>
 ${p ? `<link rel="stylesheet" href="${rel(file,'assets/styles/paper-detail.css')}"><script defer src="${rel(file,'assets/js/paper-detail.js')}"></script>` : `<link rel="stylesheet" href="${rel(file,'assets/styles/record.css')}"><link rel="stylesheet" href="${rel(file,'assets/styles/stage.css')}"><link rel="stylesheet" href="${rel(file,'assets/styles/gallery.css')}"><script defer src="${rel(file,'assets/js/gallery.js')}"></script><script defer src="${rel(file,'assets/js/runner.js')}"></script><script defer src="${rel(file,'assets/js/duet.js')}"></script><script defer src="${rel(file,'assets/js/motion.js')}"></script>`}
-</head><body${p?'':' class="home"'}><a class="skip" href="#main">${zh(lang,'跳到正文','Skip to content')}</a>${topbar(lang,file,twin,!p)}<main id="main">${body}</main>
-<footer><div class="container foot"><span>© <a href="${rel(file,homePath(lang))}">${zh(lang,'吉昊宇 · Haoyu Ji 个人主页','Haoyu Ji · Academic Homepage')}</a></span><span>${html(profile.affiliation[lang])}</span><a href="#main">${zh(lang,'回到顶部','Back to top')}</a></div></footer></body></html>`;
+</head><body${p?'':' class="home"'}><a class="skip" href="#main">${zh(lang,'跳到正文','Skip to content')}</a>${topbar(lang,file,twin,!p)}<main id="main"><div class="flow" aria-hidden="true"></div>${body}</main>
+<footer><div class="container foot">
+  <span>© <a href="${rel(file,homePath(lang))}">${zh(lang,'吉昊宇 · Haoyu Ji 个人主页','Haoyu Ji · Academic Homepage')}</a></span>
+  <span>${html(profile.affiliation[lang])}</span>
+  <button class="flow-control" type="button" hidden>
+    <span>${icon('pause')}${zh(lang,'暂停背景动效','Pause background')}</span>
+    <span>${icon('play')}${zh(lang,'恢复背景动效','Resume background')}</span>
+  </button>
+  <a href="#main">${zh(lang,'回到顶部','Back to top')}</a>
+</div></footer></body></html>`;
 }
 async function save(file, data) {
   const dest = path.join(out,file);

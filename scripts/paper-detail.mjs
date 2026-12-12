@@ -67,6 +67,7 @@ export function detail(p, lang, file, helpers) {
 
   return `<article class="paper-detail">
     <header class="paper-mast">
+      <div class="flow" aria-hidden="true"></div>
       <nav class="container paper-browse" aria-label="${t('浏览论文', 'Browse publications')}">
         <a class="browse-all" href="${home}">${arrow}${t('全部论文', 'All publications')}</a>
         <span class="browse-rule" aria-hidden="true"></span>
