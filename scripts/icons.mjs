@@ -1,4 +1,7 @@
 const paths = {
+  cube: '<path d="m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5L3 7m9 5v10"/>',
+  rig: '<circle cx="12" cy="4" r="2"/><path d="M12 6v7l-5 7m5-7 5 7M4 8l8 1 8-1"/><circle cx="12" cy="13" r="1.2"/><circle cx="4" cy="8" r="1"/><circle cx="20" cy="8" r="1"/>',
+  rotate: '<path d="M7 4a5 5 0 0 0-5 5c0 4 4 6 10 6s10-2 10-6a5 5 0 0 0-5-5m-7 8 3 3-3 3M12 2v7m0 10v3"/>',
   running: '<circle cx="15" cy="4" r="2"/><path d="m4 10 4-4 5 2 4 4 4-3m-8-1-4 6 6 2-1 6m-5-8-3 4H2"/>',
   pair: '<circle cx="9" cy="7" r="3"/><path d="M2 19c0-8 14-8 14 0M16 5a3 3 0 0 1 0 6m2 3c2 .5 4 2 4 5"/>',
   gallery: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="m10 8 5 3-5 3Z" fill="currentColor"/><path d="M7 21h10"/>',

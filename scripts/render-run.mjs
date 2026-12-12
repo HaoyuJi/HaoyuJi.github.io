@@ -3,7 +3,7 @@
 import { createRequire } from 'node:module';
 import { writeFile } from 'node:fs/promises';
 
-function illustrate(scale) {
+function illustrate({ scale, field }) {
   const canvas = document.createElement('canvas');
   canvas.width = 1000 * scale;
   canvas.height = 550 * scale;
@@ -215,7 +215,7 @@ function illustrate(scale) {
   }
   runner(88,134,4,0,.028, [25,14,91,-21,9],[-11,-26,65,23,58],blue,.68);
   runner(244,174,24,0,-.042, [-13,-33,39,46,136],[45,-26,83,-56,0],mint,.84);
-  runner(485,237,16,40,.046,[65,3,89,-59,12],[-24,-87,24,45,133], [105,247,228],1.26);
+  if (!field) runner(485,237,16,40,.046,[65,3,89,-59,12],[-24,-87,24,45,133], [105,247,228],1.26);
   runner(738,179,12,0,-.036,[3,-12,88,24,119],[60,-51,64,-41,29],mint,.88);
   runner(901,136,6,0,.035,[37,11,88,-29,42],[-13,-41,51,12,102],[146,205,252],.73);
   return canvas.toDataURL('image/webp', .87).split(',')[1];
@@ -224,8 +224,8 @@ const { chromium } = createRequire(import.meta.url)(process.argv[2] || 'playwrig
 const browser = await chromium.launch({ channel:'msedge',headless:true });
 try {
   const page = await browser.newPage();
-  for (const [scale,name] of [[1.68,'stride'], [1,'stride-small']]) {
-    const encoded = await page.evaluate(illustrate,scale);
+  for (const [scale,name] of [[1.68,'stride'],[1,'stride-small'],[1.68,'field'],[1,'field-small']]) {
+    const encoded = await page.evaluate(illustrate,{ scale, field: name.startsWith('field') });
     await writeFile(new URL('../assets/images/'+name+'.webp',import.meta.url),Buffer.from(encoded,'base64'));
   }
 } finally {

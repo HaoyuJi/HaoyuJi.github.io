@@ -1,4 +1,10 @@
 (() => {
+  // Keep the published directory URLs canonical while supporting double-click previews.
+  if (location.protocol === 'file:') {
+    for (const a of document.querySelectorAll('a[href]')) {
+      if (a.protocol === 'file:' && a.pathname.endsWith('/')) a.pathname += 'index.html';
+    }
+  }
   const zh = document.documentElement.lang.startsWith('zh');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const menu = document.querySelector('.mobile-menu');
@@ -50,6 +56,57 @@
   window.addEventListener('pageswap', e => shareFigure(e.viewTransition, e.activation?.entry.url));
   window.addEventListener('pagereveal', e => shareFigure(e.viewTransition, window.navigation?.activation?.from?.url));
   const nav = [...document.querySelectorAll('#main-nav a')];
+  const navBar = document.querySelector('#main-nav');
+  const wide = matchMedia('(min-width:781px)');
+  let navFrame = 0;
+  function indicate(link) {
+    cancelAnimationFrame(navFrame);
+    if (!wide.matches || reduced.matches) return;
+    navFrame = requestAnimationFrame(() => {
+      const dest = link || navBar.querySelector('a:focus-visible, a:hover') || navBar.querySelector('[aria-current]');
+      if (!dest) {
+        navBar.classList.remove('tracking');
+        return;
+      }
+      // Measure only when a different link becomes active.
+      const x = dest.offsetLeft, width = dest.offsetWidth;
+      navBar.style.setProperty('--nav-offset',x+'px');
+      navBar.style.setProperty('--nav-width',width);
+      navBar.classList.add('tracking');
+    });
+  }
+  for (const link of nav) {
+    link.addEventListener('pointerenter',() => indicate(link));
+    link.addEventListener('focus',() => indicate(link));
+  }
+  navBar.addEventListener('pointerleave',()=>indicate());
+  navBar.addEventListener('focusout',()=>indicate());
+  window.addEventListener('resize',()=>indicate());
+  reduced.addEventListener('change',()=>indicate());
+  indicate();
+
+  // Light and parallax affect only the illustration, never the paper text.
+  const fine = matchMedia('(pointer:fine) and (hover:hover)');
+  for (const target of document.querySelectorAll('.thumb, .paper-mast .figure-trigger')) {
+    let frame = 0;
+    target.addEventListener('pointermove', e => {
+      if (!fine.matches || reduced.matches || e.pointerType==='touch' || frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const box=target.getBoundingClientRect();
+        if (!box.width || !box.height) return;
+        const x=(e.clientX-box.left)/box.width, y=(e.clientY-box.top)/box.height;
+        target.style.setProperty('--light-x',x*100+'%');
+        target.style.setProperty('--light-y',y*100+'%');
+        target.style.setProperty('--pan-x',(.5-x)*3+'%');
+        target.style.setProperty('--pan-y',(.5-y)*3+'%');
+      });
+    },{passive:true});
+    target.addEventListener('pointerleave',()=>{
+      cancelAnimationFrame(frame);
+      frame=0;
+    });
+  }
   const sections = featured ? nav.map(link => document.querySelector(link.hash)) : [];
   let pending = false;
   let activeId = '';
@@ -65,6 +122,7 @@
     if (!featured) return;
     if (current.id === activeId) return;
     activeId = current.id;
+    indicate();
     for (const link of nav) {
       if (link.hash === '#' + activeId) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
@@ -139,10 +197,17 @@
     }
     applyFilters();
   }
+  function openSection(target) {
+    if (target.open) return;
+    // Resolve the destination height before the browser scrolls to a fragment.
+    target.classList.add('anchor-open');
+    target.open = true;
+    requestAnimationFrame(() => requestAnimationFrame(() => target.classList.remove('anchor-open')));
+  }
   function restoreView(event) {
     const params = new URLSearchParams(location.search);
     const target = document.getElementById(location.hash.slice(1));
-    if (target?.matches('details')) target.open = true;
+    if (target?.matches('details')) openSection(target);
     const selectingList = ['#featured','#all','#first'].includes(location.hash);
     if (event && location.hash && !selectingList && event.type === 'hashchange') return;
     search.value = params.get('q') || '';
@@ -188,7 +253,7 @@
       const hash = toggle.hash;
       const target = document.querySelector(hash);
       if (target?.matches('details')) {
-        target.open = true;
+        openSection(target);
         return;
       }
       event.preventDefault();

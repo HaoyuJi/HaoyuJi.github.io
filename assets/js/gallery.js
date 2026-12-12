@@ -1,7 +1,7 @@
 (() => {
   const open = document.querySelector('.gallery-trigger');
   const cards = [...document.querySelectorAll('#featured .paper-card')];
-  if (!window.HTMLDialogElement || !cards.length) return;
+  if (!open || !window.HTMLDialogElement || !cards.length) return;
   const zh = document.documentElement.lang.startsWith('zh');
   const t = (cn,en) => zh ? cn : en;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -17,8 +17,9 @@
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg>
       </button>
     </div>
-    <div class="gallery-stage">
-      <div class="gallery-art"><img alt=""></div>
+    <div class="gallery-window">
+    <div class="gallery-stage gallery-panel">
+      <div class="gallery-art"><img alt="" draggable="false"></div>
       <div class="gallery-copy">
         <p class="gallery-meta"></p>
         <h3 lang="en" aria-live="polite"></h3>
@@ -27,9 +28,14 @@
       </div>
       <p class="gallery-source" hidden>
         <span></span>
+        <button type="button" class="gallery-zoom" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="zoom-plus" d="M10 7v6"/></svg>
+          <span></span>
+        </button>
         <a target="_blank" rel="noopener">${t('图片来源','Source')}</a>
         <a target="_blank" rel="noopener">${t('打开原图','Full size')}</a>
       </p>
+    </div>
     </div>
     <div class="gallery-bottom">
       <button type="button" class="prev" aria-label="${t('上一篇','Previous paper')}">${arrow}</button>
@@ -40,80 +46,251 @@
   const el = q => dialog.querySelector(q);
   const stage = el('.gallery-stage');
   const mode = el('.gallery-mode');
-  const art = el('.gallery-art img');
+  const viewport = el('.gallery-window');
+  const art = el('.gallery-art');
+  const image = el('.gallery-art img');
+  const zoomButton = el('.gallery-zoom');
   const source = el('.gallery-source');
-  const links = source.querySelectorAll('a');
-  let index = 0, startTouch;
-  let thumbs;
+  const wrap = n => (n + cards.length) % cards.length;
+  const clamp = (n, limit) => Math.max(-limit, Math.min(limit,n));
+  const translate = x => 'translate3d('+x+'px,0,0)';
+  let index = 0, overviewTop = 0, thumbs, gesture, neighbor, zoom;
   function buildStrip() {
     thumbs = cards.map((card,i) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.setAttribute('aria-label',card.querySelector('h3').textContent);
-      const image = document.createElement('img');
-      image.src = card.querySelector('.thumb img').src;
-      image.alt = '';
-      button.append(image);
+      const thumb = document.createElement('img');
+      thumb.src = card.querySelector('.thumb img').src;
+      thumb.alt = '';
+      button.append(thumb);
       button.addEventListener('click',() => show(i));
       el('.gallery-strip').append(button);
       return button;
     });
   }
-  function show(number,framework = false) {
-    const old = index;
-    index = (number+cards.length)%cards.length;
-    const card = cards[index];
-    const data = card.dataset;
+
+  function paint(panel, paper, framework) {
+    const card = cards[paper];
+    const {caption,credit} = card.dataset;
     const title = card.querySelector('h3').textContent;
-    el('.gallery-index').textContent = String(index+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0');
-    mode.hidden = !data.framework;
-    mode.textContent = framework ? t('返回简介','Overview') : t('方法框架','Method diagram');
-    stage.classList.toggle('show-framework',framework);
-    source.hidden = !framework;
+    const figure = panel.querySelector('img');
+    const captionBar = panel.querySelector('.gallery-source');
+    panel.classList.toggle('show-framework',framework);
+    captionBar.hidden = !framework;
     if (framework) {
-      source.querySelector('span').textContent = data.caption;
-      links[0].href = data.credit;
-      links[1].href = data.framework;
+      captionBar.querySelector('span').textContent = caption;
+      const links = captionBar.querySelectorAll('a');
+      links[0].href = credit;
+      links[1].href = card.dataset.framework;
     }
-    art.alt = framework ? data.caption : title;
-    art.src = framework ? data.framework : card.querySelector('.thumb img').src;
-    el('.gallery-meta').textContent = [...card.querySelectorAll('.paper-meta span')].map(n=>n.textContent).join('   ·   ');
-    el('h3').textContent = title;
-    el('.gallery-summary').textContent = card.querySelector('.card-summary').textContent;
-    el('.gallery-actions').replaceChildren(card.querySelector('.card-links').cloneNode(true));
+    figure.alt = framework ? caption : title;
+    figure.src = framework ? card.dataset.framework : card.querySelector('.thumb img').src;
+    panel.querySelector('.gallery-meta').textContent =
+      [...card.querySelectorAll('.paper-meta span')].map(n=>n.textContent).join('   ·   ');
+    panel.querySelector('h3').textContent = title;
+    panel.querySelector('.gallery-summary').textContent = card.querySelector('.card-summary').textContent;
+    panel.querySelector('.gallery-actions').replaceChildren(card.querySelector('.card-links').cloneNode(true));
+    panel.scrollTop = 0;
+  }
+
+  // Only the adjacent paper is mounted during a drag or a slide transition.
+  function clearSlide() {
+    stage.getAnimations().forEach(animation=>animation.cancel());
+    stage.style.transform = '';
+    neighbor?.remove();
+    neighbor = null;
+  }
+  function adjacent(direction) {
+    neighbor?.remove();
+    neighbor = stage.cloneNode(true);
+    neighbor.classList.remove('gallery-stage','dragging');
+    neighbor.inert = true;
+    neighbor.setAttribute('aria-hidden','true');
+    if (direction) paint(neighbor,wrap(index+direction),false);
+    viewport.append(neighbor);
+    if (!direction) neighbor.scrollTop = stage.scrollTop;
+  }
+  function settle(from, peerFrom, peerTo) {
+    const peer = neighbor;
+    const timing = {duration:230+170*Math.abs(from)/viewport.clientWidth, easing:'cubic-bezier(.2,.72,.17,1)'};
+    stage.style.transform = '';
+    peer.style.transform = translate(peerTo);
+    stage.animate([{transform:translate(from)},{transform:translate(0)}],timing);
+    const exit = peer.animate([{transform:translate(peerFrom)},{transform:translate(peerTo)}],timing);
+    exit.onfinish = () => {
+      peer.remove();
+      if (neighbor === peer) neighbor = null;
+    };
+  }
+  function show(number, framework = false, dx = 0) {
+    const direction = Math.sign(number-index);
+    const animate = motion.matches && dialog.open;
+    const distance = direction * viewport.clientWidth;
+    const returnToText = dialog.open && !direction && !framework && !source.hidden;
+    if (framework) overviewTop = stage.scrollTop;
+    gesture = null;
+    stage.classList.remove('dragging');
+    clearSlide();
+    if (direction && animate) adjacent(0);
+    if (stage.contains(document.activeElement) || (mode.matches(':focus') && !cards[wrap(number)].dataset.framework)) {
+      el(direction<0 ? '.prev' : '.next').focus({preventScroll:true});
+    }
+    index = wrap(number);
+    resetZoom();
+    paint(stage,index,framework);
+    if (returnToText) stage.scrollTop = overviewTop;
+    el('.gallery-index').textContent = String(index+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0');
+    mode.hidden = !cards[index].dataset.framework;
+    mode.textContent = framework ? t('返回简介','Overview') : t('方法框架','Method diagram');
     thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
-    stage.scrollTop = 0;
-    if (motion.matches && dialog.open) {
-      stage.animate([{opacity:.3,transform:'translateX('+(number===old?0:number>old?12:-12)+'px)'},{opacity:1,transform:'none'}],
-        {duration:280,easing:'cubic-bezier(.23,.7,.2,1)'});
+    if (thumbs.includes(document.activeElement)) thumbs[index].focus({preventScroll:true});
+    if (!animate) return;
+    if (direction) {
+      settle(dx+distance,dx,-distance);
+      const arrow = el(direction<0 ? '.prev' : '.next');
+      arrow.animate([{translate:'0'}, {translate:(direction*4)+'px'}, {translate:'0'}],{duration:260});
+    } else {
+      stage.animate([{opacity:.2,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:230});
     }
   }
+
+  function resetZoom() {
+    zoom = null;
+    stage.classList.remove('zoomed');
+    image.style.transform = '';
+    zoomButton.setAttribute('aria-pressed','false');
+    zoomButton.removeAttribute('title');
+    zoomButton.querySelector('span').textContent = t('放大查看','Zoom in');
+  }
+  function pan(x,y) {
+    zoom.x = clamp(x,zoom.maxX);
+    zoom.y = clamp(y,zoom.maxY);
+    image.style.transform = translate(zoom.x)+' translateY('+zoom.y+'px) scale('+zoom.scale+')';
+  }
+  function toggleZoom(e) {
+    if (source.hidden || !image.complete || !image.naturalWidth) return;
+    if (zoom) return resetZoom();
+    const box = art.getBoundingClientRect();
+    const fit = Math.min(box.width/image.naturalWidth,box.height/image.naturalHeight);
+    const scale = Math.min(5, Math.max(2, 1/fit));
+    // Clamp to the image itself, excluding the letterboxing around a wide diagram.
+    zoom = {
+      scale, maxX:Math.max(0,(image.naturalWidth*fit*scale-box.width)/2),
+      maxY:Math.max(0,(image.naturalHeight*fit*scale-box.height)/2)
+    };
+    stage.classList.add('zoomed');
+    const anchor = e.currentTarget===art && e.detail;
+    pan(anchor ? (box.left+box.width/2-e.clientX)*scale : 0,
+        anchor ? (box.top+box.height/2-e.clientY)*scale : 0);
+    zoomButton.setAttribute('aria-pressed','true');
+    zoomButton.focus({preventScroll:true});
+    zoomButton.title = t('拖动或使用方向键平移，点击还原','Drag or use the arrow keys to pan. Click to reset.');
+    zoomButton.querySelector('span').textContent = t('还原 · 可拖动','Reset · Drag to pan');
+  }
+  art.addEventListener('click',toggleZoom);
+  zoomButton.addEventListener('click',toggleZoom);
+  window.addEventListener('resize',()=>{ if (zoom) resetZoom(); });
+
   open.hidden = false;
-  open.addEventListener('click',() => {
+  function launch() {
     if (!thumbs) buildStrip();
     show(index);
     dialog.showModal();
+  }
+  open.addEventListener('click',launch);
+
+  // Preserve the reading position on Back even if the browser evicts this page.
+  el('.gallery-actions').addEventListener('click',e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !e.target.closest('a:not([target])')) return;
+    history.replaceState({...history.state, galleryReturn:{index, top:stage.scrollTop}},'');
+  });
+  window.addEventListener('pageshow',() => {
+    const {galleryReturn, ...state} = history.state || {};
+    if (!galleryReturn) return;
+    history.replaceState(state,'');
+    if (dialog.open || performance.getEntriesByType('navigation')[0]?.type!=='back_forward') return;
+    index = wrap(galleryReturn.index);
+    open.focus({preventScroll:true});
+    launch();
+    stage.scrollTop = galleryReturn.top;
   });
   el('.gallery-close').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('click',e => { if(e.target===dialog) dialog.close(); });
+  dialog.addEventListener('click',e => { if (e.target===dialog) dialog.close(); });
+  dialog.addEventListener('close',()=>{
+    gesture = null;
+    stage.classList.remove('dragging');
+    clearSlide();
+    resetZoom();
+  });
   mode.addEventListener('click',()=>show(index,source.hidden));
   el('.prev').addEventListener('click',()=>show(index-1));
   el('.next').addEventListener('click',()=>show(index+1));
   dialog.addEventListener('keydown',e => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.key==='ArrowRight') show(index+1);
-    else if (e.key==='ArrowLeft') show(index-1);
+    if (e.altKey || e.ctrlKey || e.metaKey || !e.key.startsWith('Arrow')) return;
+    const dx = Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');
+    const dy = Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
+    if (zoom && e.target===zoomButton) pan(zoom.x-dx*90,zoom.y-dy*90);
+    else if (dx) show(index+dx);
     else return;
     e.preventDefault();
   });
-  stage.addEventListener('touchstart',event => {
-    startTouch = event.touches.length===1 ? event.touches[0] : null;
-  },{passive:true});
-  stage.addEventListener('touchend',event => {
-    if (!startTouch) return;
-    const dx = event.changedTouches[0].clientX - startTouch.clientX;
-    const dy = event.changedTouches[0].clientY - startTouch.clientY;
-    if (Math.abs(dx)>50 && Math.abs(dx)>1.5*Math.abs(dy)) show(index + (dx<0 ? 1 : -1));
-    startTouch = null;
-  },{passive:true});
+
+  // Leave vertical scrolling and pinch zoom to the browser. Capture only once
+  // the direction is clear, so an ordinary tap still reaches the diagram.
+  viewport.addEventListener('pointerdown',e => {
+    if (!e.isPrimary || e.button!==0 || e.target.closest('button,a')) return;
+    if ((zoom || e.pointerType==='mouse') && !art.contains(e.target)) return;
+    gesture = {
+      id:e.pointerId, startX:e.clientX, startY:e.clientY, startTime:e.timeStamp,
+      x:zoom?.x, y:zoom?.y, width:viewport.clientWidth
+    };
+  });
+  viewport.addEventListener('pointermove',e => {
+    const g = gesture;
+    if (!g || g.id!==e.pointerId) return;
+    if (!g.dragging && e.pointerType==='mouse' && !(e.buttons&1)) {
+      gesture = null;
+      return;
+    }
+    const dx = clamp(e.clientX-g.startX,g.width);
+    const dy = e.clientY-g.startY;
+    if (!g.dragging) {
+      if (Math.max(Math.abs(dx),Math.abs(dy))<7) return;
+      if (!zoom && Math.abs(dx)<1.3*Math.abs(dy)) {
+        gesture = null;
+        return;
+      }
+      clearSlide();
+      viewport.setPointerCapture(e.pointerId);
+      g.dragging = true;
+      stage.classList.add('dragging');
+    }
+    if (zoom) return pan(g.x+dx,g.y+dy);
+    g.dx = dx;
+    if (!motion.matches) return;
+    const direction = dx<0 ? 1 : -1;
+    if (g.direction!==direction) adjacent(direction);
+    g.direction = direction;
+    stage.style.transform = translate(dx);
+    neighbor.style.transform = translate(dx+direction*g.width);
+  });
+  function release(e) {
+    const g = gesture;
+    if (e.type==='lostpointercapture' && e.target!==viewport) return;
+    if (!g || e.pointerId!==g.id) return;
+    gesture = null;
+    stage.classList.remove('dragging');
+    if (!g.dragging || zoom) return;
+    const amount = Math.abs(g.dx);
+    const flick = amount>24 && e.timeStamp-g.startTime<170;
+    if (e.type==='pointerup' && (amount>Math.min(120,g.width*.18) || flick)) {
+      show(index+(g.dx<0 ? 1 : -1),false,g.dx);
+    } else if (neighbor && motion.matches) {
+      settle(g.dx,g.dx+g.direction*g.width,g.direction*g.width);
+    } else clearSlide();
+  }
+  viewport.addEventListener('pointerup',release);
+  viewport.addEventListener('pointercancel',release);
+  viewport.addEventListener('lostpointercapture',release);
 })();

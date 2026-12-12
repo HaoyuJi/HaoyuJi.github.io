@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile, cp } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { searchMetadata, publishSearchFiles } from './search-metadata.mjs';
 import { optimizeFigures } from './optimize-figures.mjs';
 import { traceOverlay } from './figure-traces.mjs';
 import { detail } from './paper-detail.mjs';
@@ -18,7 +19,7 @@ const siteURL = 'https://haoyuji.github.io/';
 // Invalidate only changed styles and scripts, including after a Pages redeploy.
 const versions = new Map();
 for (const asset of ['styles/site.css', 'styles/paper-detail.css', 'js/site.js',
-  'js/motion.js', 'styles/gallery.css', 'js/gallery.js', 'styles/stage.css', 'styles/quick-search.css', 'js/quick-search.js', 'js/paper-detail.js', 'images/monogram.svg']) {
+  'js/motion.js', 'js/runner.js', 'styles/gallery.css', 'js/gallery.js', 'styles/stage.css', 'styles/quick-search.css', 'js/quick-search.js', 'js/paper-detail.js', 'images/monogram.svg']) {
   const file = 'assets/' + asset;
   const contents = await readFile(path.join(root, file));
   versions.set(file, createHash('sha256').update(contents).digest('hex').slice(0, 10));
@@ -36,6 +37,7 @@ const localized = (data, lang, key) => data[key + (lang === 'zh' ? 'Zh' : 'En')]
 const rootDir = lang => lang === 'en' ? 'en/' : '';
 function rel(from, to) {
   const link = path.posix.relative(path.posix.dirname(from), to) || path.posix.basename(to);
+  if (to.endsWith('/index.html') || to === 'index.html') return link.replace(/index\.html$/, '') || './';
   return versions.has(to) ? link + '?v=' + versions.get(to) : link;
 }
 const homePath = lang => rootDir(lang) + 'index.html';
@@ -105,7 +107,7 @@ function hero(lang, file) {
         <div class="identity">
           <img class="portrait" width="105" height="126" src="${rel(file,'assets/images/haoyu-ji.webp')}" alt="${html(profile.name[lang])}">
           <div>
-            <h1>${profile.name[lang]}${lang === 'zh' ? '<i lang="en">Haoyu Ji</i>' : ''}</h1>
+            <h1>${profile.name[lang]} <i lang="${lang === 'zh' ? 'en' : 'zh-CN'}">${profile.name[otherLanguage(lang)]}</i></h1>
             <div class="position">${profile.role[lang]}</div>
             <div class="institution">${profile.affiliation[lang]}</div>
           </div>
@@ -130,9 +132,12 @@ function hero(lang, file) {
         <div class="study at-rest">
           <div class="stage-art">
             <div class="stride">
-              <picture><source media="(max-width:600px)" srcset="${rel(file,'assets/images/stride-small.webp')}">
-              <img src="${rel(file,strideImage)}" srcset="${rel(file,'assets/images/stride-small.webp')} 1000w, ${rel(file,strideImage)} 1680w" sizes="(max-width:920px) 96vw, (max-width:1400px) 55vw, 710px"
-                fetchpriority="high" width="1000" height="550" alt="${zh(lang,'五帧人体网格展示从行走、加速到奔跑和减速的姿态变化。亮点标示关节。','Five poses from walking through acceleration, running and slowing down, with highlighted joints.')}"></picture>
+              <picture><source media="(max-width:600px)" srcset="${rel(file,'assets/images/field-small.webp')}">
+                <img src="${rel(file,'assets/images/field.webp')}" srcset="${rel(file,'assets/images/field-small.webp')} 1000w, ${rel(file,'assets/images/field.webp')} 1680w" sizes="(max-width:920px) 96vw, (max-width:1400px) 55vw, 710px"
+                  fetchpriority="high" width="1000" height="550" alt="${zh(lang,'步态示意图。五个人体姿态展示从行走到奔跑的动作阶段，亮点标示关节。','Illustrative gait sequence from walking to running, with markers at the joints.')}">
+              </picture>
+              <canvas class="runner" width="550" height="550" aria-hidden="true"></canvas>
+              <noscript><style>.stride picture{display:none}</style><img src="${rel(file,strideImage)}" width="1000" height="550" alt="${zh(lang,'行走与奔跑','Walking and running')}"></noscript>
               <div class="orbit" aria-hidden="true"></div>
               <div class="scanner" aria-hidden="true"><i></i></div>
               <div class="joint-halo" aria-hidden="true"></div>
@@ -144,6 +149,7 @@ function hero(lang, file) {
               <span class="interaction-time" aria-hidden="true"></span>
             </div>
             <div class="pose-controls"></div>
+            <button type="button" class="turn-model" hidden aria-label="${zh(lang,'旋转模型，或左右拖动查看不同角度','Rotate the model or drag horizontally to orbit')}" title="${zh(lang,'旋转模型，也可以左右拖动','Rotate model or drag horizontally')}">${icon('rotate')}</button>
           </div>
           <div class="study-controls" hidden>
             <button type="button" class="play-study" aria-label="${playLabel}" title="${playLabel}">${icon('play')}${icon('pause')}${icon('replay')}</button>
@@ -152,6 +158,7 @@ function hero(lang, file) {
               <input type="range" min="0" max="1000" value="0" aria-label="${zh(lang,'拖动查看动作阶段','Scrub through the motion sequence')}">
               <span class="playhead"></span>
             </div>
+            <button class="rig-toggle" type="button" aria-pressed="false" hidden>${icon('cube')}${icon('rig')}<span>3D</span></button>
             <div class="scenes" role="group" aria-label="${zh(lang,'选择演示场景','Choose motion sequence')}">
               <button type="button" data-scene="stride" aria-pressed="true" title="${zh(lang,'步态与奔跑','Walking and running')}" aria-label="${zh(lang,'步态与奔跑','Walking and running')}">${icon('running')}</button>
               <button type="button" data-scene="interaction" aria-pressed="false" title="${zh(lang,'双人互动','Two-person interaction')}" aria-label="${zh(lang,'双人互动','Two-person interaction')}">${icon('pair')}</button>
@@ -276,24 +283,20 @@ function record(lang) {
 const publicUrl = file => siteURL + file.replace(/index\.html$/, '');
 function page(lang,file,body,p) {
   const twin = p ? paperPath(otherLanguage(lang),p.id) : homePath(otherLanguage(lang));
-  const title = p ? p.title + ' | Haoyu Ji' : zh(lang,'吉昊宇（Haoyu Ji）｜哈尔滨工业大学（深圳）','Haoyu Ji (吉昊宇) | Harbin Institute of Technology, Shenzhen');
-  const description = p ? localized(p,lang,'abstract') : zh(lang,'吉昊宇（Haoyu Ji），哈尔滨工业大学（深圳）机械工程博士研究生。研究计算机视觉、人体行为分析与时序动作分割。','Haoyu Ji (吉昊宇) is a PhD student in Mechanical Engineering at Harbin Institute of Technology, Shenzhen, researching computer vision, human behavior analysis and temporal action segmentation.');
-  const person = {'@context':'https://schema.org','@type':'ProfilePage',url:publicUrl(file),mainEntity:{
-    '@type':'Person','@id':siteURL+'#person',name:profile.name[lang],alternateName:profile.name[otherLanguage(lang)],
-    affiliation:{'@type':'CollegeOrUniversity',name:profile.affiliation[lang]},url:siteURL,
-    sameAs:[profile.orcid,profile.scholar,profile.dblp,profile.github,profile.openreview]
-  }};
+  const metadata = searchMetadata({
+    lang, url:publicUrl(file), twin:publicUrl(twin), siteURL, profile, paper:p,
+    image:siteURL + (p ? figures[p.id].image : strideImage), html, authorList, isProfileAuthor
+  });
   return `<!doctype html>
-<html lang="${lang==='zh'?'zh-CN':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${html(title)}</title>
-<meta name="description" content="${html(description)}"><meta name="theme-color" content="${p ? '#f3f6f4' : '#091f29'}"><meta property="og:title" content="${html(title)}"><meta property="og:description" content="${html(description)}"><meta property="og:image" content="${siteURL + (p ? figures[p.id].image : strideImage)}">
-<link rel="canonical" href="${publicUrl(file)}"><link rel="alternate" hreflang="${lang==='zh'?'zh-CN':'en'}" href="${publicUrl(file)}"><link rel="alternate" hreflang="${lang==='zh'?'en':'zh-CN'}" href="${publicUrl(twin)}">
-${p ? '' : '<script type="application/ld+json">'+JSON.stringify(person).replace(/</g,'\\u003c')+'</script>'}
+<html lang="${lang==='zh'?'zh-CN':'en'}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+${metadata}
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="icon" href="${rel(file,'assets/images/monogram.svg')}"><link rel="stylesheet" href="${rel(file,'assets/styles/site.css')}"><script defer src="${rel(file,'assets/js/site.js')}"></script>
 <link rel="stylesheet" href="${rel(file,'assets/styles/quick-search.css')}"><script defer src="${rel(file,'assets/js/quick-search.js')}"></script>
-${p ? `<link rel="stylesheet" href="${rel(file,'assets/styles/paper-detail.css')}"><script defer src="${rel(file,'assets/js/paper-detail.js')}"></script>` : `<link rel="stylesheet" href="${rel(file,'assets/styles/stage.css')}"><link rel="stylesheet" href="${rel(file,'assets/styles/gallery.css')}"><script defer src="${rel(file,'assets/js/gallery.js')}"></script><script defer src="${rel(file,'assets/js/motion.js')}"></script>`}
+${p ? `<link rel="stylesheet" href="${rel(file,'assets/styles/paper-detail.css')}"><script defer src="${rel(file,'assets/js/paper-detail.js')}"></script>` : `<link rel="stylesheet" href="${rel(file,'assets/styles/stage.css')}"><link rel="stylesheet" href="${rel(file,'assets/styles/gallery.css')}"><script defer src="${rel(file,'assets/js/gallery.js')}"></script><script defer src="${rel(file,'assets/js/runner.js')}"></script><script defer src="${rel(file,'assets/js/motion.js')}"></script>`}
 </head><body${p?'':' class="home"'}><a class="skip" href="#main">${zh(lang,'跳到正文','Skip to content')}</a>${topbar(lang,file,twin,!p)}<main id="main">${body}</main>
-<footer><div class="container foot"><span>© Haoyu Ji</span><span>${html(profile.affiliation[lang])}</span><a href="#main">${zh(lang,'回到顶部','Back to top')}</a></div></footer></body></html>`;
+<footer><div class="container foot"><span>© <a href="${rel(file,homePath(lang))}">${zh(lang,'吉昊宇 · Haoyu Ji 个人主页','Haoyu Ji · Academic Homepage')}</a></span><span>${html(profile.affiliation[lang])}</span><a href="#main">${zh(lang,'回到顶部','Back to top')}</a></div></footer></body></html>`;
 }
 async function save(file, data) {
   const dest = path.join(out,file);
@@ -303,7 +306,7 @@ async function save(file, data) {
 await mkdir(path.join(out,'assets/js'),{recursive:true});
 for (const dir of ['styles','images']) await cp(path.join(root,'assets',dir),path.join(out,'assets',dir),{ recursive:true });
 await optimizeFigures(out);
-for (const name of ['site','motion','paper-detail','quick-search','gallery']) {
+for (const name of ['site','motion','runner','paper-detail','quick-search','gallery']) {
   const file = 'assets/js/' + name + '.js';
   await save(file, await readFile(path.join(root,file)));
 }
@@ -333,7 +336,6 @@ for (const lang of ['zh','en']) {
   }
 }
 const pages = ['zh','en'].flatMap(lang => [homePath(lang), ...papers.map(p => paperPath(lang,p.id))]);
-await save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+pages.map(file => '<url><loc>'+html(publicUrl(file))+'</loc></url>').join('\n')+'\n</urlset>\n');
-await save('robots.txt','User-agent: *\nAllow: /\nSitemap: '+siteURL+'sitemap.xml\n');
+await publishSearchFiles({ save, siteURL, urls:pages.map(publicUrl), html });
 await save('.nojekyll','');
 console.log('Built both homepages and '+papers.length*2+' paper pages in public/.');

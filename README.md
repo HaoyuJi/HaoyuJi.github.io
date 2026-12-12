@@ -1,6 +1,8 @@
 # 吉昊宇 · Haoyu Ji
 
-哈尔滨工业大学（深圳）机械工程博士研究生的中英双语学术主页。
+[吉昊宇的个人主页](https://haoyuji.github.io/) · [Haoyu Ji’s academic homepage](https://haoyuji.github.io/en/)
+
+哈尔滨工业大学（深圳）机械工程博士研究生，研究方向为计算机视觉、人体行为分析与时序动作分割。
 
 ## 本地预览
 
@@ -36,11 +38,20 @@ npm run dev
 
 首屏默认使用五个步态姿势的深色示意图，右侧双人按钮可切换到原来的浅色互动图。两组动作均为示意，坐标位于 `assets/js/motion.js` 中的 `scenes`。进入后台、打开站内弹窗或滚动离开时暂停演示。系统启用减少动态效果或浏览器开启节省流量时，初次进入由访客手动播放。
 
-三维人体网格已预渲染为 `stride.webp` 和窄屏版 `stride-small.webp`。日常维护和发布无需重绘。如需修改姿态，可在装有 Playwright 和 Edge 的开发环境中编辑并运行 `node scripts/render-run.mjs`，再同步调整姿态坐标。
+中央人体由 `assets/js/runner.js` 实时绘制。拖动图形可旋转，旋转按钮支持左右方向键，Home 键复位。时间轴旁的立方体按钮切换网格和骨架。周围四帧及背景使用 `field.webp` 和窄屏版 `field-small.webp`，静态备用图使用 `stride.webp`。日常维护和发布无需重绘。如需修改静态姿态，可在装有 Playwright 和 Edge 的开发环境中编辑并运行 `node scripts/render-run.mjs`，再同步调整姿态坐标。
 
 按 Ctrl+K 或 ⌘K 打开检索面板。首次使用时加载对应语言的静态索引，关键词检索在浏览器内完成。直接从本地文件打开网页时可检索本页链接，完整体验请使用本地预览服务器。
 
 教育经历中的校徽分别来自[哈尔滨工业大学](https://www.hit.edu.cn/12254/list.htm)和[中国海洋大学](https://news.ouc.edu.cn/2021/0610/c321a105822/page.htm)的官方页面，仅用于标识就读院校。
+
+## 搜索引擎收录
+
+`scripts/search-metadata.mjs` 生成站名、双语页面信息、论文与作者的结构化数据、抓取规则、站点地图及 IndexNow 公开验证文件。站内链接、语言切换和站点地图统一使用以斜杠结尾的目录网址。IndexNow 用于通知搜索引擎页面变更，无法替代站长账号验证或保证收录。
+
+1. 在 [Bing Webmaster Tools](https://www.bing.com/webmasters/) 添加 `https://haoyuji.github.io/`，选择 HTML 元标记验证。
+2. 将 `msvalidate.01` 标签中 `content` 的值填到本仓库 Settings → Secrets and variables → Actions → Variables 下的 `BING_SITE_VERIFICATION` 仓库变量。Google Search Console 的 HTML 标记可类似使用 `GOOGLE_SITE_VERIFICATION`。两项均为可选的公开站点验证值，请勿填入登录信息。
+3. 在 GitHub Actions 的 Deploy academic website to GitHub Pages 中选择 Run workflow，等网站更新后回到站长工具完成验证。
+4. 提交 [sitemap.xml](https://haoyuji.github.io/sitemap.xml)，用网址检查工具分别查看中文首页和 `/en/` 的抓取及索引状态。
 
 ## GitHub Pages
 

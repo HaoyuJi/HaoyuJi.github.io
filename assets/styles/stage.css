@@ -207,3 +207,34 @@
   .light-stage .pose,.frame-focus { border-radius:5px; }
   .segments { gap:2px; }
 }
+
+/* The smaller live layer sits over the pre-rendered motion capture grid. */
+.runner {
+  position:absolute; width:55%; height:100%; left:21.5%; top:0;
+  pointer-events:none; mix-blend-mode:screen;
+}
+.home:not(.light-stage) .pose-controls { touch-action:pan-y pinch-zoom; }
+.home:not(.light-stage) .pose { cursor:grab; }
+.home:not(.light-stage) .pose:active { cursor:grabbing; }
+.turn-model {
+  position:absolute; right:4%; top:6%; border-radius:50%; width:39px; height:39px; display:grid;
+  place-items:center; border:1px solid #7bc2cb52; color:#cafbf4; background:#487d9b21;
+  transition:color .25s,background-color .25s;
+}
+.turn-model .icon { transition:transform .48s var(--ease); }
+.turn-model:hover { color:#fff; background:#89edd637; }
+.turn-model:hover .icon { transform:rotate(-25deg); }
+.study-controls .rig-toggle {
+  display:flex; justify-content:center; gap:6px; min-height:37px; border:1px solid var(--hairline); border-radius:9px;
+  color:var(--control); padding:3px 10px; font-size:.82rem; font-weight:550; letter-spacing:.02em;
+}
+.rig-toggle .icon { width:18px; height:18px; }
+.rig-toggle[aria-pressed=false] .icon:nth-child(2),.rig-toggle[aria-pressed=true] .icon:first-child { display:none; }
+.rig-toggle:hover,.rig-toggle[aria-pressed=true] { color:var(--active); background:#76c8ba21; border-color:var(--active); }
+@media (max-width:620px) {
+  .turn-model { width:33px; height:33px; right:2%; top:1%; }
+  .study-controls .rig-toggle { min-height:36px; padding-inline:8px; }
+  .study-controls { gap:9px; }
+}
+@media (max-width:375px) { .rig-toggle span { display:none; } }
+@media (prefers-reduced-motion:reduce) { .turn-model:hover .icon { transform:none; } }

@@ -40,6 +40,93 @@
   let covered = false;
   let selection = 0;
 
+  const turn = get('.turn-model');
+  const rig = get('.rig-toggle');
+  const canvas = get('.runner');
+  const model = window.createStrideModel?.(canvas);
+  let angle = .27, outline = false, pendingModel = 0;
+  let lastPaint = -Infinity, minInterval = 15;
+  if (!model) {
+    get('.stride picture source').remove();
+    const img = get('.stride picture img');
+    img.src = img.src.replace('/field.', '/stride.');
+    img.removeAttribute('srcset');
+  }
+  function paintModel() {
+    if (!model || scene !== scenes.stride) return;
+    const start = performance.now();
+    const [x,y] = model.draw(progress,angle,outline);
+    lastPaint = start;
+    // Drop the render rate, never the animation clock, on slower machines.
+    if (performance.now()-start>10) minInterval = 31;
+    if (frame === 2) {
+      marker.style.left = (21.5+x/10) + '%';
+      marker.style.top = (y/5.5) + '%';
+    }
+  }
+  function scheduleModel() {
+    if (!pendingModel) pendingModel = requestAnimationFrame(() => {
+      pendingModel = 0;
+      paintModel();
+    });
+  }
+  function describeRig() {
+    const label = outline ? (zh ? '切换到三维网格' : 'Show 3D mesh') : (zh ? '查看关节骨架' : 'Show joint skeleton');
+    rig.title = label;
+    rig.setAttribute('aria-label',label);
+    rig.setAttribute('aria-pressed',String(outline));
+  }
+  describeRig();
+  rig.addEventListener('click',() => {
+    outline = !outline;
+    describeRig();
+    scheduleModel();
+  });
+  let spin;
+  function rotateBy(delta, reset = false) {
+    cancelAnimationFrame(spin);
+    const start = angle, timestamp = performance.now();
+    function step(now) {
+      const t = reduce.matches || !visible || covered ? 1 : Math.min(1,Math.max(0,(now-timestamp)/470));
+      angle = reset && t===1 ? .27 : start + delta*(1-Math.pow(1-t,3));
+      if (!playing || !visible || t===1) paintModel();
+      if (t<1) spin=requestAnimationFrame(step);
+    }
+    spin=requestAnimationFrame(step);
+  }
+  turn.addEventListener('click',()=>rotateBy(Math.PI/2));
+  turn.addEventListener('keydown',e => {
+    if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+      e.preventDefault();
+      rotateBy(e.key==='ArrowRight' ? Math.PI/8 : -Math.PI/8);
+    }
+    if (e.key==='Home') { e.preventDefault(); rotateBy((.27-angle)%(2*Math.PI),true); }
+  });
+  let drag = null, dragged = false;
+  track.addEventListener('pointerdown',e => {
+    dragged = false;
+    if (!model || scene !== scenes.stride || e.button!==0 || !e.isPrimary) return;
+    cancelAnimationFrame(spin);
+    drag = {id:e.pointerId,x:e.clientX,start:angle,width:track.clientWidth};
+    e.target.setPointerCapture(e.pointerId);
+  });
+  track.addEventListener('pointermove',e => {
+    if (!drag || drag.id!==e.pointerId) return;
+    const dx=e.clientX-drag.x;
+    if (Math.abs(dx)<5 && !dragged) return;
+    dragged = true;
+    angle = drag.start + dx*2*Math.PI/drag.width;
+    if (!playing) scheduleModel();
+  });
+  track.addEventListener('lostpointercapture',()=>{drag=null;});
+  track.addEventListener('click',e=>{
+    if (dragged && e.detail) {e.preventDefault();e.stopPropagation();}
+    dragged=false;
+  },true);
+  if (model && 'ResizeObserver' in window) new ResizeObserver(()=>{
+    if (canvas.clientWidth) {model.resize();scheduleModel();}
+  }).observe(canvas);
+
   function pointAt(index) {
     frame = index;
     poses.forEach((pose,i) => pose.setAttribute('aria-pressed',String(i === index)));
@@ -53,7 +140,7 @@
     }
   }
 
-  function draw(t) {
+  function draw(t,force = true) {
     progress = t;
     const run = scene === scenes.stride;
     const x = run ? 100*t : 7 + 86.3*t;
@@ -67,6 +154,7 @@
     const label = scene.labels[frame] + ' · ' + percent + '%';
     if (range.getAttribute('aria-valuetext') !== label) range.setAttribute('aria-valuetext',label);
     if (run) {
+      if (force || t===1 || performance.now()-lastPaint>=minInterval) paintModel();
       scanner.style.transform = 'translateX(' + (x-50) + '%)';
       orbit.style.transform = 'rotate(' + (t*198-67) + 'deg)';
     } else {
@@ -81,7 +169,7 @@
 
   function tick(time) {
     if (lastTime !== null) {
-      draw(Math.min(1,progress+(time-lastTime)/scene.duration));
+      draw(Math.min(1,progress+(time-lastTime)/scene.duration),false);
       range.value = Math.round(progress*1000);
     }
     lastTime = time;
@@ -116,6 +204,8 @@
   function selectScene(name,autoplay) {
     const run = name === 'stride';
     scene = scenes[name];
+    rig.hidden = turn.hidden = !model || !run;
+    cancelAnimationFrame(spin);
     document.body.classList.toggle('light-stage',!run);
     document.querySelector('meta[name=theme-color]').content = run ? '#091f29' : '#f5faf8';
     get('.stride').hidden = !run;

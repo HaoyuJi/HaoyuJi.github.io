@@ -15,6 +15,9 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/build.mjs
+        env:
+          BING_SITE_VERIFICATION: ${{ vars.BING_SITE_VERIFICATION }}
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
