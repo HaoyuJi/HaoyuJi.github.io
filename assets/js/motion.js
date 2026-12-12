@@ -1,277 +1,261 @@
 (() => {
-  const study = document.querySelector('.study');
-  const get = selector => study.querySelector(selector);
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const zh = document.documentElement.lang.startsWith('zh');
-  const controls = get('.study-controls');
-  const play = get('.play-study');
-  const range = get('input');
-  const head = get('.playhead');
-  const track = get('.pose-controls');
-  const scanner = get('.scanner');
-  const orbit = get('.orbit');
-  const marker = get('.joint-halo');
-  const bubbleTime = get('.interaction-time');
-  const bubbles = [...study.querySelectorAll('.bubble-flight i')];
-  const focus = get('.frame-focus');
-  const buttons = [...study.querySelectorAll('[data-scene]')];
-  const states = {
-    play: zh ? '播放动作分割示意' : 'Play the segmentation sequence',
-    pause: zh ? '暂停' : 'Pause animation',
-    replay: zh ? '重播动作分割示意' : 'Replay the segmentation sequence'
+  const study=document.querySelector('.study');
+  const get=selector=>study.querySelector(selector);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+  const zh=document.documentElement.lang.startsWith('zh');
+  const play=get('.play-study'),range=get('input'),head=get('.playhead');
+  const track=get('.pose-controls'),scanner=get('.scanner'),orbit=get('.orbit');
+  const marker=get('.joint-halo'),turn=get('.turn-model'),rig=get('.rig-toggle');
+  const buttons=[...study.querySelectorAll('[data-scene]')];
+  const tau=Math.PI*2;
+  // All durations are in milliseconds of visible playback.
+  const cadence={orbit:24000,sweep:17800,switchRig:6000,blend:1050};
+  const states={
+    play:zh?'播放动作分割示意':'Play the segmentation sequence',
+    pause:zh?'暂停动画':'Pause animation',
+    replay:zh?'重播动作分割示意':'Replay the segmentation sequence'
   };
-  const scenes = {
-    stride: {
-      labels: zh ? ['行走','加速','奔跑腾空','单腿支撑','减速'] :
+  const scenes={
+    stride:{
+      labels:zh?['行走','加速','奔跑腾空','单腿支撑','减速']:
         ['Walking','Accelerating','Flight phase','Single-leg support','Slowing down'],
-      // Model origins and near-side shoulder markers on the 1000 x 550 plate.
-      centers: [8.8,24.4,48.5,73.8,90.1],
-      shoulders: [[8.35,48.1],[28.35,36.9],[49.6,24.6],[76.1,36.3],[89.7,47.7]],
-      duration: 8800
+      centers:[.088,.244,.485,.738,.901],
+      // Boundaries also define the colored segments on the timeline.
+      edges:[0,.166,.365,.612,.82,1],
+      shoulders:[[8.35,48.1],[28.35,36.9],[49.6,24.6],[76.1,36.3],[89.7,47.7]],
+      duration:8800,canvas:get('.runner'),initial:.27
     },
-    interaction: {
-      labels: zh ? ['举起泡泡棒','吹出泡泡','伸手触碰','放低泡泡棒'] :
+    interaction:{
+      labels:zh?['举起泡泡棒','吹出泡泡','伸手触碰','放低泡泡棒']:
         ['Raising the wand','Blowing bubbles','Reaching out','Lowering the wand'],
-      centers: [17.6,42.2,66.8,86.6], widths: [21.6,23,22,17], duration: 8200
+      centers:[.15,.359,.61,.864],edges:[0,.255,.47,.725,1],
+      duration:8200,canvas:get('.duet'),initial:-.24
     }
   };
-  let scene, poses, frame, raf, lastTime, progress = 0;
-  let playing = false, visible = !('IntersectionObserver' in window);
-  let covered = false;
-  let selection = 0;
-
-  const turn = get('.turn-model');
-  const rig = get('.rig-toggle');
-  const canvas = get('.runner');
-  const model = window.createStrideModel?.(canvas);
-  let angle = .27, outline = false, pendingModel = 0;
-  let lastPaint = -Infinity, minInterval = 15;
-  if (!model) {
-    get('.stride picture source').remove();
-    const img = get('.stride picture img');
-    img.src = img.src.replace('/field.', '/stride.');
-    img.removeAttribute('srcset');
-  }
-  function paintModel() {
-    if (!model || scene !== scenes.stride) return;
-    const start = performance.now();
-    const [x,y] = model.draw(progress,angle,outline);
-    lastPaint = start;
-    // Drop the render rate, never the animation clock, on slower machines.
-    if (performance.now()-start>10) minInterval = 31;
-    if (frame === 2) {
-      marker.style.left = (21.5+x/10) + '%';
-      marker.style.top = (y/5.5) + '%';
-    }
-  }
-  function scheduleModel() {
-    if (!pendingModel) pendingModel = requestAnimationFrame(() => {
-      pendingModel = 0;
-      paintModel();
-    });
-  }
-  function describeRig() {
-    const label = outline ? (zh ? '切换到三维网格' : 'Show 3D mesh') : (zh ? '查看关节骨架' : 'Show joint skeleton');
-    rig.title = label;
+  let scene,poses,frame,model,raf,lastTime,progress=0;
+  let playing=!reduce.matches && !navigator.connection?.saveData && (!location.hash || location.hash==='#about');
+  let visible=!('IntersectionObserver' in window),covered=false;
+  let angle,phase,spin,drag,dragged=false,hold=0;
+  let outline=false,blend=0,rigTimer=0,fade;
+  let interval=15;
+  const smooth=u=>u*u*(3-2*u);
+  function displayRig() {
+    const label=outline?(zh?'切换到三维网格':'Show 3D mesh'):(zh?'查看关节骨架':'Show joint skeleton');
+    rig.title=label;
     rig.setAttribute('aria-label',label);
     rig.setAttribute('aria-pressed',String(outline));
   }
-  describeRig();
-  rig.addEventListener('click',() => {
-    outline = !outline;
-    describeRig();
-    scheduleModel();
-  });
-  let spin;
-  function rotateBy(delta, reset = false) {
-    cancelAnimationFrame(spin);
-    const start = angle, timestamp = performance.now();
-    function step(now) {
-      const t = reduce.matches || !visible || covered ? 1 : Math.min(1,Math.max(0,(now-timestamp)/470));
-      angle = reset && t===1 ? .27 : start + delta*(1-Math.pow(1-t,3));
-      if (!playing || !visible || t===1) paintModel();
-      if (t<1) spin=requestAnimationFrame(step);
-    }
-    spin=requestAnimationFrame(step);
+  function changeRig() {
+    rigTimer=0;
+    outline=!outline;
+    fade={from:blend,to:Number(outline),elapsed:0};
+    displayRig();
   }
-  turn.addEventListener('click',()=>rotateBy(Math.PI/2));
-  turn.addEventListener('keydown',e => {
-    if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
-      e.preventDefault();
-      rotateBy(e.key==='ArrowRight' ? Math.PI/8 : -Math.PI/8);
+  function draw() {
+    const run=scene===scenes.stride;
+    let index=0;
+    while(index<poses.length-1 && progress>=scene.edges[index+1]) index++;
+    if(frame!==index) {
+      frame=index;
+      poses.forEach((pose,i)=>pose.setAttribute('aria-pressed',String(i===frame)));
+      if(run) {
+        const [x,y]=scene.shoulders[frame];
+        marker.style.left=x+'%';
+        marker.style.top=y+'%';
+        marker.hidden=frame===2;
+      }
     }
-    if (e.key==='Home') { e.preventDefault(); rotateBy((.27-angle)%(2*Math.PI),true); }
-  });
-  let drag = null, dragged = false;
-  track.addEventListener('pointerdown',e => {
-    dragged = false;
-    if (!model || scene !== scenes.stride || e.button!==0 || !e.isPrimary) return;
-    cancelAnimationFrame(spin);
-    drag = {id:e.pointerId,x:e.clientX,start:angle,width:track.clientWidth};
-    e.target.setPointerCapture(e.pointerId);
-  });
-  track.addEventListener('pointermove',e => {
-    if (!drag || drag.id!==e.pointerId) return;
-    const dx=e.clientX-drag.x;
-    if (Math.abs(dx)<5 && !dragged) return;
-    dragged = true;
-    angle = drag.start + dx*2*Math.PI/drag.width;
-    if (!playing) scheduleModel();
-  });
-  track.addEventListener('lostpointercapture',()=>{drag=null;});
-  track.addEventListener('click',e=>{
-    if (dragged && e.detail) {e.preventDefault();e.stopPropagation();}
-    dragged=false;
-  },true);
-  if (model && 'ResizeObserver' in window) new ResizeObserver(()=>{
-    if (canvas.clientWidth) {model.resize();scheduleModel();}
-  }).observe(canvas);
-
-  function pointAt(index) {
-    frame = index;
-    poses.forEach((pose,i) => pose.setAttribute('aria-pressed',String(i === index)));
-    if (scene === scenes.stride) {
-      const [x,y] = scene.shoulders[index];
-      marker.style.left = x + '%';
-      marker.style.top = y + '%';
-    } else {
-      focus.style.left = scene.centers[index] + '%';
-      focus.style.width = scene.widths[index] + '%';
+    if(model) {
+      const start=performance.now();
+      model.draw(progress,angle,blend);
+      // A slower device may drop paints, but never stretches a gesture.
+      if(performance.now()-start>10) interval=31;
+    }
+    head.style.transform='translateX('+100*progress+'%)';
+    const percent=Math.round(progress*100);
+    const label=scene.labels[frame]+' · '+percent+'%';
+    if(range.getAttribute('aria-valuetext')!==label) range.setAttribute('aria-valuetext',label);
+    range.value=Math.round(progress*1000);
+    if(run) {
+      scanner.style.transform='translateX('+(100*progress-50)+'%)';
+      orbit.style.transform='rotate('+(progress*360-67)+'deg)';
     }
   }
-
-  function draw(t,force = true) {
-    progress = t;
-    const run = scene === scenes.stride;
-    const x = run ? 100*t : 7 + 86.3*t;
-    const closest = scene.centers.reduce((best,center,i) =>
-      Math.abs(center-x) < Math.abs(scene.centers[best]-x) ? i : best,0);
-    if (closest !== frame) pointAt(closest);
-    head.style.transform = 'translateX(' + 100*t + '%)';
-    // Keep the live playhead smooth without updating the accessibility tree
-    // many times for the same percentage.
-    const percent = Math.round(t*100);
-    const label = scene.labels[frame] + ' · ' + percent + '%';
-    if (range.getAttribute('aria-valuetext') !== label) range.setAttribute('aria-valuetext',label);
-    if (run) {
-      if (force || t===1 || performance.now()-lastPaint>=minInterval) paintModel();
-      scanner.style.transform = 'translateX(' + (x-50) + '%)';
-      orbit.style.transform = 'rotate(' + (t*198-67) + 'deg)';
-    } else {
-      bubbleTime.style.transform = 'translateX(' + 100*t + '%)';
-      bubbles.forEach((bubble,i) => {
-        const u = Math.max(0,Math.min(1,(t-i*.1-.1)/.59));
-        bubble.style.opacity = Math.sin(u*Math.PI)*.88;
-        bubble.style.transform = 'translate(' + (165+i*24)*u + '%, ' + (-220-i*53)*u + '%) scale(' + (.45+.6*u) + ')';
-      });
+  // One clock advances playback, camera and both representations. Manual
+  // changes may animate at a frozen pose without starting playback.
+  function update(dt) {
+    if(playing) {
+      progress=(progress+dt/scene.duration)%1;
+      if(!reduce.matches && model && !drag) {
+        rigTimer+=dt;
+        if(rigTimer>=cadence.switchRig) changeRig();
+        hold=Math.max(0,hold-dt);
+        if(!spin && !hold) {
+          if(scene===scenes.stride) angle=(angle+dt*tau/cadence.orbit)%tau;
+          else {
+            // Sweep through a shallow arc so neither participant masks the
+            // other. A manual orbit recenters smoothly when it is released.
+            phase=(phase+dt*tau/cadence.sweep)%tau;
+            const diff=.51*Math.sin(phase)-angle;
+            angle+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-dt/510));
+          }
+        }
+      }
+    }
+    if(spin) {
+      spin.elapsed+=dt;
+      const u=reduce.matches?1:Math.min(1,spin.elapsed/500);
+      angle=spin.from+spin.delta*(1-(1-u)**3);
+      if(u===1) spin=null;
+    }
+    if(fade) {
+      fade.elapsed+=dt;
+      const u=reduce.matches?1:Math.min(1,fade.elapsed/cadence.blend);
+      blend=fade.from+(fade.to-fade.from)*smooth(u);
+      if(u===1) fade=null;
     }
   }
-
-  function tick(time) {
-    if (lastTime !== null) {
-      draw(Math.min(1,progress+(time-lastTime)/scene.duration),false);
-      range.value = Math.round(progress*1000);
+  function tick(now) {
+    raf=null;
+    if(lastTime===null) lastTime=now;
+    const dt=now-lastTime;
+    if(dt>=interval) {
+      lastTime=now;
+      update(Math.min(100,dt));
+      draw();
     }
-    lastTime = time;
-    if (progress >= 1) {
-      playing = false;
-      sync();
-    } else raf = requestAnimationFrame(tick);
+    queue();
   }
-
-  // A single clock for both views. No background polling, scrolling handler or
-  // per-frame geometry reads. Closing a dialog resumes only an active sequence.
+  function queue() {
+    if(raf || (!playing&&!spin&&!fade) || !visible || document.hidden || covered) return;
+    raf=requestAnimationFrame(tick);
+  }
   function sync() {
-    const state = playing ? 'pause' : progress >= 1 ? 'replay' : 'play';
-    play.dataset.state = state;
-    play.setAttribute('aria-label',states[state]);
-    play.title = states[state];
-    study.classList.toggle('at-rest',!playing && (progress === 0 || progress === 1));
     cancelAnimationFrame(raf);
-    lastTime = null;
-    const active = playing && visible && !document.hidden && !covered;
-    study.classList.toggle('playing',active);
-    if (active) raf = requestAnimationFrame(tick);
+    raf=null;lastTime=null;
+    const state=playing?'pause':progress===1?'replay':'play';
+    play.dataset.state=state;
+    play.setAttribute('aria-label',states[state]);
+    play.title=states[state];
+    study.classList.toggle('at-rest',!playing && (progress===0 || progress===1));
+    study.classList.toggle('playing',playing && visible && !document.hidden && !covered);
+    if(reduce.matches && (spin||fade)) {update(0);draw();}
+    queue();
   }
-
-  function seek(t) {
-    playing = false;
-    draw(t);
-    range.value = Math.round(t*1000);
+  rig.addEventListener('click',()=>{changeRig();sync();});
+  function rotateBy(delta) {
+    spin={from:angle,delta,elapsed:0};
+    hold=3500;
     sync();
   }
-
-  function selectScene(name,autoplay) {
-    const run = name === 'stride';
-    scene = scenes[name];
-    rig.hidden = turn.hidden = !model || !run;
-    cancelAnimationFrame(spin);
-    document.body.classList.toggle('light-stage',!run);
-    document.querySelector('meta[name=theme-color]').content = run ? '#091f29' : '#f5faf8';
-    get('.stride').hidden = !run;
-    get('.interaction').hidden = run;
-    for (const btn of buttons) btn.setAttribute('aria-pressed',String(btn.dataset.scene === name));
-    poses = scene.labels.map((label,i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'pose';
+  turn.addEventListener('click',()=>rotateBy(scene===scenes.stride?Math.PI/2:angle>0?-.86:.86));
+  turn.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft' || e.key==='ArrowRight') {
+      e.preventDefault();
+      rotateBy(e.key==='ArrowRight'?Math.PI/8:-Math.PI/8);
+    } else if(e.key==='Home') {
+      e.preventDefault();
+      const d=scene.initial-angle;
+      rotateBy(Math.atan2(Math.sin(d),Math.cos(d)));
+    }
+  });
+  track.addEventListener('pointerdown',e=>{
+    dragged=false;
+    if(!model || e.button!==0 || !e.isPrimary) return;
+    spin=null;
+    drag={id:e.pointerId,x:e.clientX,start:angle,width:track.clientWidth};
+    e.target.setPointerCapture(e.pointerId);
+  });
+  track.addEventListener('pointermove',e=>{
+    if(!drag || drag.id!==e.pointerId) return;
+    const dx=e.clientX-drag.x;
+    if(Math.abs(dx)<5 && !dragged) return;
+    dragged=true;
+    angle=drag.start+dx*tau/drag.width;
+    if(!playing) draw();
+  });
+  track.addEventListener('lostpointercapture',()=>{
+    if(dragged) hold=3000;
+    drag=null;
+  });
+  track.addEventListener('click',e=>{
+    if(dragged && e.detail) {e.preventDefault();e.stopPropagation();}
+    dragged=false;
+  },true);
+  function seek(t) {
+    playing=false;progress=t;
+    spin=null;
+    draw();sync();
+  }
+  const observer='ResizeObserver' in window && new ResizeObserver(()=>{
+    if(model && scene.canvas.clientWidth) {model.resize();draw();}
+  });
+  function selectScene(name) {
+    const run=name==='stride';
+    if(scene) study.classList.add('changed');
+    scene=scenes[name];
+    study.classList.toggle('paired',!run);
+    get('.stride').hidden=!run;
+    get('.interaction').hidden=run;
+    if(scene.model===undefined) {
+      scene.model=window.createMotionModel?.(scene.canvas,!run) || null;
+      if(!scene.model && run) {
+        get('.stride picture source').remove();
+        const img=get('.stride picture img');
+        img.src=img.src.replace('/field.','/stride.');
+        img.removeAttribute('srcset');
+      } else if(!scene.model) {
+        const img=get('.interaction img');
+        img.hidden=false;img.src=img.dataset.src;
+      }
+    }
+    model=scene.model;
+    model?.resize();
+    if(observer) {observer.disconnect();observer.observe(scene.canvas);}
+    rig.hidden=turn.hidden=!model;
+    for(const btn of buttons) btn.setAttribute('aria-pressed',String(btn.dataset.scene===name));
+    poses=scene.labels.map((label,i)=>{
+      const b=document.createElement('button');
+      b.type='button';b.className='pose';
       b.setAttribute('aria-label',label);
-      const x = scene.centers[i];
-      const start = run ? i ? (x+scene.centers[i-1])/2 : 0 : x-scene.widths[i]/2;
-      const end = run ? i===4 ? 100 : (x+scene.centers[i+1])/2 : x+scene.widths[i]/2;
-      b.style.left = start+'%';
-      b.style.width = (end-start)+'%';
-      b.addEventListener('click',() => seek(run ? x/100 : (x-7)/86.3));
+      b.style.left=100*scene.edges[i]+'%';
+      b.style.width=100*(scene.edges[i+1]-scene.edges[i])+'%';
+      b.addEventListener('click',()=>seek(scene.centers[i]));
       return b;
     });
     track.replaceChildren(...poses);
-    frame = -1;
-    playing = autoplay;
-    draw(0);
-    range.value = 0;
-    sync();
+    frame=-1;
+    angle=scene.initial;
+    phase=-.49;
+    progress=rigTimer=hold=0;
+    spin=drag=fade=null;
+    blend=Number(outline);
+    draw();sync();
   }
-
-  for (const btn of buttons) {
-    btn.addEventListener('click',async () => {
-      const token = ++selection;
-      const name = btn.dataset.scene;
-      if (scene === scenes[name]) return;
-      if (name === 'interaction') {
-        const img = get('.interaction img');
-        if (!img.src) img.src = img.dataset.src;
-        btn.setAttribute('aria-busy','true');
-        try { await img.decode(); }
-        catch { if (!img.naturalWidth) return; }
-        finally { btn.removeAttribute('aria-busy'); }
-        if (selection !== token) return;
-      }
-      const change = () => selectScene(name,!reduce.matches);
-      if (!reduce.matches && document.startViewTransition) document.startViewTransition(change);
-      else change();
-    });
-  }
-  range.addEventListener('input',() => seek(Number(range.value)/1000));
-  play.addEventListener('click',() => {
-    if (progress >= 1) draw(0);
-    playing = !playing;
+  for(const btn of buttons) btn.addEventListener('click',()=>{
+    if(scene!==scenes[btn.dataset.scene]) selectScene(btn.dataset.scene);
+  });
+  range.addEventListener('input',()=>seek(Number(range.value)/1000));
+  play.addEventListener('click',()=>{
+    if(progress>=1) progress=0;
+    playing=!playing;
     sync();
   });
-  reduce.addEventListener('change',() => seek(0));
+  reduce.addEventListener('change',()=>seek(0));
   document.addEventListener('visibilitychange',sync);
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRatio >= .12;
+  if('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting && entry.intersectionRatio>=.12;
       sync();
     },{threshold:[0,.12]}).observe(study);
   }
-  const dialogs = [...document.querySelectorAll('dialog')];
-  const dialogObserver = new MutationObserver(() => {
-    covered = dialogs.some(d => d.open);
+  const dialogs=[...document.querySelectorAll('dialog')];
+  const dialogObserver=new MutationObserver(()=>{
+    covered=dialogs.some(d=>d.open);
     sync();
   });
-  for (const dialog of dialogs) dialogObserver.observe(dialog,{attributes:true,attributeFilter:['open']});
-  controls.hidden = false;
-  const autoplay = !reduce.matches && !navigator.connection?.saveData && (!location.hash || location.hash === '#about');
-  selectScene('stride',autoplay);
+  for(const dialog of dialogs) dialogObserver.observe(dialog,{attributes:true,attributeFilter:['open']});
+  get('.study-controls').hidden=false;
+  displayRig();
+  selectScene('stride');
 })();

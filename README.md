@@ -22,7 +22,8 @@ npm run dev
 | 论文题名、作者、会刊、列表短介绍（`summaryZh`、`summaryEn`）、详情简介、链接 | `assets/js/papers-data.js` |
 | 论文插图、图注和图片来源 | `assets/js/figure-data.js`、`assets/images/research/` |
 | 页面结构、首页代表作顺序 | `scripts/build.mjs` |
-| 首屏双场景、时间轴、播放控制 | `assets/js/motion.js`、`assets/styles/stage.css` |
+| 首屏时间轴、自动旋转与切换 | `assets/js/motion.js`、`assets/styles/stage.css` |
+| 三维网格与骨架、单人步态、双人互动 | `assets/js/runner.js`、`assets/js/duet.js` |
 | 代表作配图的动态轨迹 | `scripts/figure-traces.mjs` |
 | 代表作画廊 | `assets/js/gallery.js`、`assets/styles/gallery.css` |
 | 全站搜索、快捷键 | `scripts/build.mjs` 中的 `searchData`、`assets/js/quick-search.js`、`assets/styles/quick-search.css` |
@@ -36,9 +37,11 @@ npm run dev
 
 ## 首屏与检索
 
-首屏默认使用五个步态姿势的深色示意图，右侧双人按钮可切换到原来的浅色互动图。两组动作均为示意，坐标位于 `assets/js/motion.js` 中的 `scenes`。进入后台、打开站内弹窗或滚动离开时暂停演示。系统启用减少动态效果或浏览器开启节省流量时，初次进入由访客手动播放。
+首页默认演示单人步态，右侧双人按钮可切换到研究者吹泡泡、儿童伸手的互动场景。两组动作都是运动学示意。单人模型约 24 秒自转一圈，双人场景在正侧视角附近往返。播放时每 6 秒切换一次网格与骨架，过渡约 1 秒。滚动离开、切到后台或打开站内弹窗时暂停。开启减少动态效果或节省流量时，初次进入由访客手动播放。
 
-中央人体由 `assets/js/runner.js` 实时绘制。拖动图形可旋转，旋转按钮支持左右方向键，Home 键复位。时间轴旁的立方体按钮切换网格和骨架。周围四帧及背景使用 `field.webp` 和窄屏版 `field-small.webp`，静态备用图使用 `stride.webp`。日常维护和发布无需重绘。如需修改静态姿态，可在装有 Playwright 和 Edge 的开发环境中编辑并运行 `node scripts/render-run.mjs`，再同步调整姿态坐标。
+拖动图形可旋转，旋转按钮支持左右方向键，Home 键复位。时间轴旁的 3D 按钮切换网格和骨架，并从头计算下一次自动切换时间。拖动时间轴或点选动作阶段可定格，换场景时保留播放或暂停状态。
+
+周围四帧及背景使用 `field.webp` 和窄屏版 `field-small.webp`，静态备用图使用 `stride.webp`。日常维护和发布无需重绘。如需修改静态姿态，可在装有 Playwright 和 Edge 的开发环境中编辑并运行 `node scripts/render-run.mjs`，再同步调整姿态坐标。
 
 按 Ctrl+K 或 ⌘K 打开检索面板。首次使用时加载对应语言的静态索引，关键词检索在浏览器内完成。直接从本地文件打开网页时可检索本页链接，完整体验请使用本地预览服务器。
 

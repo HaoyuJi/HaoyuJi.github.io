@@ -1,0 +1,31 @@
+<svg viewBox="0 0 1600 610" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="signal">
+      <stop stop-color="#647cdb" stop-opacity=".36"/>
+      <stop offset=".32" stop-color="#6ff3d3" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#68f1ce" stop-opacity=".18"/>
+      <stop offset=".56" stop-color="#85f8e4" stop-opacity=".52"/>
+      <stop offset=".78" stop-color="#83e7f9" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#77ffd2" stop-opacity=".75"/>
+    </linearGradient>
+    <path id="a" d="M-12 461 C300 667 510 624 730 531 S974 116 1202 190 S1452 468 1610 136"/>
+    <path id="b" d="M-12 565 C322 568 490 547 720 622 S975 170 1212 268 S1452 232 1610 42"/>
+    <g id="stream" stroke="url(#signal)" stroke-width=".86">
+      <use href="#a"/>
+      <path d="M-12 483 C310 646 500 609 728 550 S974 127 1204 205 S1452 421 1610 117"/>
+      <path d="M-12 504 C314 627 493 592 726 568 S974 138 1206 221 S1452 374 1610 98"/>
+      <path d="M-12 525 C317 608 491 579 724 586 S974 149 1208 237 S1452 326 1610 79"/>
+      <path d="M-12 546 C319 588 490 563 722 604 S974 160 1210 253 S1452 279 1610 60"/>
+      <use href="#b"/>
+    </g>
+  </defs>
+  <g opacity=".53">
+    <use href="#stream" />
+    <use href="#stream" y="4" opacity=".76"/>
+    <use href="#stream" y="8" opacity=".53"/>
+    <use href="#stream" y="12" opacity=".37"/>
+    <use href="#stream" y="16" opacity=".23"/>
+  </g>
+  <use href="#a" stroke="url(#signal)" stroke-width="3" stroke-linecap="round" stroke-dasharray=".1 108 .1 237"/>
+  <use href="#b" stroke="url(#signal)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray=".1 88 .1 209"/>
+</svg>

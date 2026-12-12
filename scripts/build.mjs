@@ -19,7 +19,7 @@ const siteURL = 'https://haoyuji.github.io/';
 // Invalidate only changed styles and scripts, including after a Pages redeploy.
 const versions = new Map();
 for (const asset of ['styles/site.css', 'styles/paper-detail.css', 'js/site.js',
-  'js/motion.js', 'js/runner.js', 'styles/gallery.css', 'js/gallery.js', 'styles/stage.css', 'styles/quick-search.css', 'js/quick-search.js', 'js/paper-detail.js', 'images/monogram.svg']) {
+  'js/motion.js', 'js/runner.js', 'js/duet.js', 'styles/gallery.css', 'js/gallery.js', 'styles/stage.css', 'styles/quick-search.css', 'js/quick-search.js', 'js/paper-detail.js', 'images/monogram.svg']) {
   const file = 'assets/' + asset;
   const contents = await readFile(path.join(root, file));
   versions.set(file, createHash('sha256').update(contents).digest('hex').slice(0, 10));
@@ -143,10 +143,8 @@ function hero(lang, file) {
               <div class="joint-halo" aria-hidden="true"></div>
             </div>
             <div class="interaction" hidden>
-              <img width="1672" height="941" data-src="${rel(file,interactionImage)}" alt="${zh(lang,'研究者和儿童玩泡泡。上方四帧骨架呈现交互姿态，下方色带表示动作起止。','Four skeletal poses and a segmented timeline show a researcher and a child playing with bubbles.')}">
-              <div class="frame-focus" aria-hidden="true"></div>
-              <div class="bubble-flight" aria-hidden="true"><i></i><i></i><i></i></div>
-              <span class="interaction-time" aria-hidden="true"></span>
+              <canvas class="duet" width="1000" height="550" role="img" aria-label="${zh(lang,'研究者举起泡泡棒吹出泡泡，儿童伸手触碰。下方色带表示四个动作阶段。','A researcher raises a wand and blows bubbles. A child reaches out to touch them. Four segments on the timeline show the stages.')}"></canvas>
+              <img hidden data-src="${rel(file,interactionImage)}" width="1672" height="941" alt="${zh(lang,'研究者和儿童玩泡泡的动作序列','Sequence of a researcher and child playing with bubbles')}">
             </div>
             <div class="pose-controls"></div>
             <button type="button" class="turn-model" hidden aria-label="${zh(lang,'旋转模型，或左右拖动查看不同角度','Rotate the model or drag horizontally to orbit')}" title="${zh(lang,'旋转模型，也可以左右拖动','Rotate model or drag horizontally')}">${icon('rotate')}</button>
@@ -213,13 +211,14 @@ function quickLinks(p, lang, file) {
 }
 function paperCard(p, lang, file, featured) {
   const href = rel(file,paperPath(lang,p.id));
+  const title = featured ? html(p.title).replace(/^(LaDy|Spectral Scalpel):/, '<em>$1</em>:') : html(p.title);
   const framework = featured && figures[p.id].sourceFigure;
   const extra = framework ? ` data-framework="${rel(file,framework.image)}" data-caption="${html(localized(framework,lang,'caption'))}" data-credit="${html(framework.sourceUrl)}"` : '';
   return `<article class="paper-card" data-year="${p.year}" data-role="${p.role}" data-venue="${html(p.venue)}"${extra}>
     <a class="thumb" href="${href}" aria-label="${html(p.title)}" tabindex="-1"><img src="${rel(file,figures[p.id].image)}" width="800" height="444" loading="lazy" fetchpriority="low" alt="">${featured ? traces[p.id] : ''}</a>
     <div class="card-content">
       <div class="paper-meta"><span class="venue">${html(venue(p))}${statusSuffix(p,lang)}</span><span class="role">${html(authorship(p,lang))}</span></div>
-      <h3 lang="en"><a href="${href}">${html(p.title)}</a></h3>
+      <h3 lang="en"><a href="${href}">${title}</a></h3>
       ${featured ? '' : `<p class="authors">${authors(p)}</p>`}
       <p class="card-summary">${html(localized(p,lang,'summary') || localized(p,lang,'abstract'))}</p>
       ${quickLinks(p,lang,file)}
@@ -294,7 +293,7 @@ ${metadata}
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="icon" href="${rel(file,'assets/images/monogram.svg')}"><link rel="stylesheet" href="${rel(file,'assets/styles/site.css')}"><script defer src="${rel(file,'assets/js/site.js')}"></script>
 <link rel="stylesheet" href="${rel(file,'assets/styles/quick-search.css')}"><script defer src="${rel(file,'assets/js/quick-search.js')}"></script>
-${p ? `<link rel="stylesheet" href="${rel(file,'assets/styles/paper-detail.css')}"><script defer src="${rel(file,'assets/js/paper-detail.js')}"></script>` : `<link rel="stylesheet" href="${rel(file,'assets/styles/stage.css')}"><link rel="stylesheet" href="${rel(file,'assets/styles/gallery.css')}"><script defer src="${rel(file,'assets/js/gallery.js')}"></script><script defer src="${rel(file,'assets/js/runner.js')}"></script><script defer src="${rel(file,'assets/js/motion.js')}"></script>`}
+${p ? `<link rel="stylesheet" href="${rel(file,'assets/styles/paper-detail.css')}"><script defer src="${rel(file,'assets/js/paper-detail.js')}"></script>` : `<link rel="stylesheet" href="${rel(file,'assets/styles/stage.css')}"><link rel="stylesheet" href="${rel(file,'assets/styles/gallery.css')}"><script defer src="${rel(file,'assets/js/gallery.js')}"></script><script defer src="${rel(file,'assets/js/runner.js')}"></script><script defer src="${rel(file,'assets/js/duet.js')}"></script><script defer src="${rel(file,'assets/js/motion.js')}"></script>`}
 </head><body${p?'':' class="home"'}><a class="skip" href="#main">${zh(lang,'跳到正文','Skip to content')}</a>${topbar(lang,file,twin,!p)}<main id="main">${body}</main>
 <footer><div class="container foot"><span>© <a href="${rel(file,homePath(lang))}">${zh(lang,'吉昊宇 · Haoyu Ji 个人主页','Haoyu Ji · Academic Homepage')}</a></span><span>${html(profile.affiliation[lang])}</span><a href="#main">${zh(lang,'回到顶部','Back to top')}</a></div></footer></body></html>`;
 }
@@ -306,7 +305,7 @@ async function save(file, data) {
 await mkdir(path.join(out,'assets/js'),{recursive:true});
 for (const dir of ['styles','images']) await cp(path.join(root,'assets',dir),path.join(out,'assets',dir),{ recursive:true });
 await optimizeFigures(out);
-for (const name of ['site','motion','runner','paper-detail','quick-search','gallery']) {
+for (const name of ['site','motion','runner','duet','paper-detail','quick-search','gallery']) {
   const file = 'assets/js/' + name + '.js';
   await save(file, await readFile(path.join(root,file)));
 }

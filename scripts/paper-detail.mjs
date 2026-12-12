@@ -11,6 +11,16 @@ export function detail(p, lang, file, helpers) {
   const publication = [p.venue, p.volume, p.pages && 'pp. ' + p.pages, p.year].filter(Boolean).join(', ');
   const citation = [p.authors, p.title, publication].join('. ') + '.';
   const current = pubOrder.findIndex(item => item.id === p.id);
+  const previous = pubOrder[current - 1], next = pubOrder[current + 1];
+  const prevLabel = t('上一篇', 'Previous paper'), nextLabel = t('下一篇', 'Next paper');
+  const number = n => String(n).padStart(2, '0');
+  const arrow = '<svg class="icon paper-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M11 5l-7 7 7 7"/></svg>';
+  const title = html(p.title).replace(/^([^:]{1,28}:)(?= )/, '<span class="paper-name">$1</span>');
+
+  function browse(other, direction, label) {
+    if (!other) return `<span class="browse-step" aria-hidden="true">${arrow}</span>`;
+    return `<a class="browse-step" rel="${direction}" href="${asset(paperPath(lang, other.id))}" aria-label="${label}" title="${html(other.title)}">${arrow}</a>`;
+  }
 
   function resourceLinks() {
     const sources = new Map();
@@ -31,22 +41,25 @@ export function detail(p, lang, file, helpers) {
 
   function figure(data, original = false) {
     const caption = html(localized(data, lang, 'caption'));
+    const description = original ? 'method-caption' : 'illustration-caption';
     const src = html(asset(data.image));
     return `<figure class="detail-figure">
-      <a class="figure-trigger" href="${src}" target="_blank" rel="noopener" aria-label="${t('查看大图', 'Enlarge figure')}">
-        <img src="${src}" alt="${caption}" ${original ? `loading="lazy" width="${data.width}" height="${data.height}"` : 'width="800" height="444"'}>
+      <a class="figure-trigger" href="${src}" target="_blank" rel="noopener" aria-label="${t('查看大图', 'Enlarge figure')}" aria-describedby="${description}">
+        <img src="${src}" alt="${caption}" ${original ? `loading="lazy" width="${data.width}" height="${data.height}"` : 'width="800" height="444" fetchpriority="high"'}>
         ${original ? '' : helpers.traces[p.id] || ''}
         <span class="figure-expand">${icon('focus')}</span>
       </a>
-      <figcaption>${caption} ${data.sourceUrl ? ext(data.sourceUrl, t('图片来源', 'Figure source')) : ''}</figcaption>
+      <figcaption><span id="${description}">${caption}</span> ${data.sourceUrl ? ext(data.sourceUrl, t('图片来源', 'Figure source')) : ''}
+        ${!original && fig.sourceFigure ? `<a class="method-link" href="#framework">${t('查看方法框架', 'View method diagram')}${arrow}</a>` : ''}
+      </figcaption>
     </figure>`;
   }
 
   function neighbor(other, label) {
     if (!other) return '';
-    return `<a class="paper-neighbor" href="${asset(paperPath(lang, other.id))}">
+    return `<a class="paper-neighbor" rel="${other === previous ? 'prev' : 'next'}" href="${asset(paperPath(lang, other.id))}">
       <img src="${html(asset(figures[other.id].image))}" alt="" loading="lazy" width="112" height="62">
-      <span><span class="neighbor-type">${label} · ${html(venue(other))}</span>
+      <span><span class="neighbor-type">${arrow}${label} · ${html(venue(other))}</span>
         <span class="neighbor-title" lang="en">${html(other.title)}</span>
       </span>
     </a>`;
@@ -54,14 +67,20 @@ export function detail(p, lang, file, helpers) {
 
   return `<article class="paper-detail">
     <header class="paper-mast">
+      <nav class="container paper-browse" aria-label="${t('浏览论文', 'Browse publications')}">
+        <a class="browse-all" href="${home}">${arrow}${t('全部论文', 'All publications')}</a>
+        <span class="browse-rule" aria-hidden="true"></span>
+        ${browse(previous, 'prev', prevLabel)}
+        <span class="paper-index"><strong>${number(current+1)}</strong> / ${number(pubOrder.length)}</span>
+        ${browse(next, 'next', nextLabel)}
+      </nav>
       <div class="container paper-mast-inner">
         <div class="detail-heading">
           <div class="paper-meta">
-            <a href="${home}">${icon('book')}${t('全部论文', 'All publications')}</a>
             <span class="venue">${html(venue(p))}</span>
             <span class="role">${html(authorship(p, lang))}</span>
           </div>
-          <h1 lang="en">${html(p.title)}</h1>
+          <h1 lang="en">${title}</h1>
           <p class="detail-authors" lang="en">${authors(p)}</p>
           <p class="detail-venue">${html(p.venue)}${statusSuffix(p, lang)}</p>
           <div class="resource-links">
@@ -77,7 +96,7 @@ export function detail(p, lang, file, helpers) {
         <h2>${t('研究简介', 'Research overview')}</h2>
         <p>${html(localized(p, lang, 'abstract'))}</p>
       </section>
-      ${fig.sourceFigure ? `<section class="framework"><h2>${t('方法框架', 'Method overview')}</h2>
+      ${fig.sourceFigure ? `<section id="framework" class="framework"><h2>${t('方法框架', 'Method overview')}</h2>
         ${figure(fig.sourceFigure, true)}
       </section>` : ''}
       <section id="citation" class="citation">
@@ -94,8 +113,8 @@ export function detail(p, lang, file, helpers) {
         </div>
       </section>
       <div class="paper-neighbors">
-        ${neighbor(pubOrder[current - 1], t('上一篇', 'Previous paper'))}
-        ${neighbor(pubOrder[current + 1], t('下一篇', 'Next paper'))}
+        ${neighbor(previous, prevLabel)}
+        ${neighbor(next, nextLabel)}
       </div>
     </div>
     <dialog class="figure-dialog" aria-labelledby="figure-caption">

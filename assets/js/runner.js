@@ -1,11 +1,13 @@
 // A stylized gait, in metres. This is a kinematic illustration, not research data.
-// The mesh follows a 3D joint hierarchy. Only the central 55% of the plate is live.
-window.createStrideModel = function createStrideModel(canvas) {
+// Both studies use the same projected geometry, in metres.
+window.createMotionModel = function createMotionModel(canvas, paired = false) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
+  if (!ctx || (paired && !window.createDuet)) return null;
   const tau = 2*Math.PI, deg = Math.PI/180;
-  const size = 222;
-  let zoom = 1;
+  const width = paired ? 1000 : 550, origin = width/2;
+  const size = paired ? 313 : 222;
+  const pitch = paired ? .158 : .055;
+  let zoom = 0;
   const cos = Math.cos, sin = Math.sin;
   const add = (a,b) => [a[0]+b[0],a[1]+b[1],a[2]+b[2]];
   const swing = (p,l,a,d=0) => add(p,[l*sin(a*deg),-l*cos(a*deg),d]);
@@ -64,11 +66,11 @@ window.createStrideModel = function createStrideModel(canvas) {
   });
 
   let ca, sa, base;
-  const project = ([x,y,z]) => [274+size*(x*ca-z*sa),base-size*(y-.055*(x*sa+z*ca))];
-  function surface(a,b,part,near) {
+  const project = ([x,y,z]) => [origin+size*(x*ca-z*sa),base-size*(y-pitch*(x*sa+z*ca))];
+  function surface(a,b,part,near,scale=1,warm=false) {
     const {rings,count}=surfaces[part];
     const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
-    const inv=1/Math.hypot(dx,dy), px=dy*inv,py=-dx*inv;
+    const inv=1/Math.max(.00001,Math.hypot(dx,dy)), px=dy*inv,py=-dx*inv;
     const bend=dz/Math.hypot(dx,dy,dz);
     const bx=-dx*inv*bend,by=-dy*inv*bend,bz=Math.sqrt(1-bend*bend);
     const net=new Path2D(), skin=new Path2D(), rim=new Path2D();
@@ -76,11 +78,11 @@ window.createStrideModel = function createStrideModel(canvas) {
     for (const {along,vertices,offset} of rings) {
       let left=Infinity,right=-Infinity,lo,hi;
       for (const v of vertices) {
-        const x=a[0]+dx*along+v.r*px+v.w*bx+offset;
-        const y=a[1]+dy*along+v.r*py+v.w*by;
-        const z=a[2]+dz*along+v.w*bz;
-        v.x=274+size*(x*ca-z*sa);
-        v.y=base-size*(y-.055*(x*sa+z*ca));
+        const x=a[0]+dx*along+scale*(v.r*px+v.w*bx+(warm?-offset:offset));
+        const y=a[1]+dy*along+scale*(v.r*py+v.w*by);
+        const z=a[2]+dz*along+scale*v.w*bz;
+        v.x=origin+size*(x*ca-z*sa);
+        v.y=base-size*(y-pitch*(x*sa+z*ca));
         const side=(v.x*dy+v.y*(dx*ca-dz*sa));
         if (side<left) {left=side;lo=v;}
         if (side>right) {right=side;hi=v;}
@@ -97,13 +99,13 @@ window.createStrideModel = function createStrideModel(canvas) {
       }
       prev={vertices,lo,hi};
     }
-    ctx.fillStyle=near?'#138d8887':'#194453c4';
+    ctx.fillStyle=warm ? (near?'#df86497a':'#93504b8a') : near?'#138d8887':'#194453c4';
     ctx.fill(skin);
     ctx.lineWidth=.86;
-    ctx.strokeStyle=near?'#86f8e386':'#77d8e785';
+    ctx.strokeStyle=warm ? (near?'#ffd998ab':'#ffae8875') : near?'#86f8e386':'#77d8e785';
     ctx.stroke(net);
     ctx.lineWidth=1.65;
-    ctx.strokeStyle=near?'#bdfff1d1':'#97e1ebb8';
+    ctx.strokeStyle=warm ? (near?'#fff1b6ee':'#ffcda3a0') : near?'#bdfff1d1':'#97e1ebb8';
     ctx.stroke(rim);
   }
 
@@ -135,11 +137,10 @@ window.createStrideModel = function createStrideModel(canvas) {
     surface(s.socket,s.elbow,'upper',near);
     surface(s.elbow,s.hand,'lower',near);
     surface(s.hand,s.fingers,'hand',near);
-    for (const p of [s.hip,s.knee,s.ankle,s.socket,s.elbow,s.hand]) marker(p,near);
   }
   // Evaluate short joint trails at the requested time, rather than keeping
   // frame history. Scrubbing backwards therefore produces the same geometry.
-  function trails(t,side) {
+  function trails(t,side,alpha) {
     const hand = [], foot = [], height = base;
     for (let i=0;i<=9;i++) {
       const f=t-i*.014, s=pose(f,side);
@@ -152,7 +153,7 @@ window.createStrideModel = function createStrideModel(canvas) {
       ctx.strokeStyle=points===hand?'#ffd595':'#80ffe2';
       ctx.fillStyle=ctx.strokeStyle;
       for (let j=1;j<points.length;j++) {
-        ctx.globalAlpha=(1-j/10)*.82;
+        ctx.globalAlpha=(1-j/10)*alpha;
         ctx.lineWidth=2.3-j*.18;
         ctx.beginPath();ctx.moveTo(...points[j-1]);ctx.lineTo(...points[j]);ctx.stroke();
         ctx.fillRect(points[j][0]-1.4,points[j][1]-1.4,2.8,2.8);
@@ -160,17 +161,55 @@ window.createStrideModel = function createStrideModel(canvas) {
     }
     ctx.globalAlpha=1;
   }
-  function draw(progress,angle,outline) {
+  // Blend at a common pose. The scan follows the change of representation,
+  // and the fully hidden geometry is skipped between transitions.
+  function layers(mix,mesh,skeleton) {
+    if (mix<1) {ctx.globalAlpha=1-mix;mesh();}
+    if (mix>0) {ctx.globalAlpha=mix;skeleton();}
+    ctx.globalAlpha=1;
+  }
+  const duet=paired && window.createDuet({ctx,project,surface,marker,layers,add,size});
+  function draw(progress,angle,mix) {
     ca=cos(angle);sa=sin(angle);
+    ctx.clearRect(0,0,width,550);
+    if (paired) {
+      base=467;
+      duet(progress,mix,ca,sa);
+    } else {
+      runner(progress,mix);
+    }
+    if (mix>0 && mix<1) {
+      const y=35+450*mix;
+      const half=paired?350:158;
+      const light=ctx.createLinearGradient(origin-half,0,origin+half,0);
+      light.addColorStop(0,'#8cfdeb00');
+      light.addColorStop(.5,'#dcfffb');
+      light.addColorStop(1,'#8cfdeb00');
+      ctx.fillStyle=light;
+      const alpha=sin(mix*Math.PI);
+      for(const w of [55,21,6,1.6]) {
+        ctx.globalAlpha=alpha*1.4/w;
+        ctx.fillRect(origin-half,y-w/2,half*2,w);
+      }
+      ctx.globalAlpha=1;
+    }
+  }
+  function runner(progress,mix) {
     const t=.861 + progress*6;
     const a=pose(t,ca>0?1:-1), b=pose(t,ca>0?-1:1);
     const height=Math.max(sample(bob,t),-a.heel[1]+.046,-a.foot[1]+.025,-b.heel[1]+.046,-b.foot[1]+.025);
     base=457-height*size;
     const shoulder=swing([0,0,0],.536,180-sample(lean,t));
     const chin=add(shoulder,[.065,.044,0]), crown=add(chin,[.004,.228,0]);
-    ctx.clearRect(0,0,550,550);
-    trails(t,ca>0?1:-1);
-    if (outline) {
+    trails(t,1,.41+.36*ca);
+    trails(t,-1,.41-.36*ca);
+    layers(mix,()=>{
+      limb(b,false);
+      surface([0,-.045,0],shoulder,'torso',true);
+      surface(shoulder,add(chin,[0,.08,0]),'neck',true);
+      surface(chin,crown,'head',true);
+      limb(a,true);
+    },()=>{
       for (const [s,near] of [[b,false],[a,true]]) {
         const path=new Path2D();
         for(const chain of [[s.foot,s.ankle,s.knee,s.hip,s.socket,s.elbow,s.hand,s.fingers],
@@ -179,27 +218,24 @@ window.createStrideModel = function createStrideModel(canvas) {
           for (const joint of chain.slice(1)) path.lineTo(...project(joint));
         }
         ctx.strokeStyle=near?'#b6ffeb':'#60b8d6';ctx.lineWidth=near?4.3:3;ctx.stroke(path);
-        for(const p of [s.foot,s.ankle,s.knee,s.hip,s.socket,s.elbow,s.hand]) marker(p,near);
       }
       const head=add(chin,[0,.11,0]);
       ctx.beginPath();
       ctx.ellipse(...project(head),21,24,0,0,tau);
       ctx.lineWidth=2.7;ctx.stroke();
       marker(add(head,[.094,.004,0]),true);
-    } else {
-      limb(b,false);
-      surface([0,-.045,0],shoulder,'torso',true);
-      surface(shoulder,add(chin,[0,.08,0]),'neck',true);
-      surface(chin,crown,'head',true);
-      limb(a,true);
+    });
+    for(const [s,near] of [[b,false],[a,true]]) {
+      for(const p of [s.ankle,s.knee,s.hip,s.socket,s.elbow,s.hand]) marker(p,near);
+      if (mix) marker(s.foot,false);
     }
-    return project(a.socket);
   }
   function resize() {
-    const resolution = Math.min(820,Math.max(390,Math.round(canvas.clientWidth * Math.min(2,devicePixelRatio || 1))));
-    if (canvas.width===resolution && zoom===resolution/550) return;
-    canvas.width=canvas.height=resolution;
-    zoom=resolution/550;
+    const resolution=Math.min(width*1.5,Math.max(width*.7,Math.round(canvas.clientWidth*Math.min(2,devicePixelRatio||1))));
+    if(canvas.width===resolution && zoom===resolution/width) return;
+    canvas.width=resolution;
+    zoom=resolution/width;
+    canvas.height=Math.round(550*zoom);
     ctx.setTransform(zoom,0,0,zoom,0,0);
     ctx.lineCap='round';ctx.lineJoin='round';
   }
