@@ -12,6 +12,8 @@ window.PAPERS = [
       { label: "Code", url: "https://github.com/HaoyuJi/LaDy" },
       { label: "Supplement", url: "https://openaccess.thecvf.com/content/CVPR2026/supplemental/Ji_LaDy_Lagrangian-Dynamic_Informed_CVPR_2026_supplemental.pdf" }
     ],
+    summaryZh: "LaDy 从关节轨迹估计广义力，借助受力变化区分轨迹相似的动作，定位动作切换的时刻。",
+    summaryEn: "LaDy estimates generalized forces from joint trajectories to distinguish movements with similar paths and locate transitions between them.",
     abstractZh: "外形相似的动作可能由不同的力驱动。LaDy 从骨架关节轨迹估计广义力，用功与动能变化之间的关系约束估计过程。模型把这些动力学线索融入关节特征，并利用受力变化定位连续动作之间的边界。",
     abstractEn: "Two movements can trace similar paths while differing in the forces that drive them. LaDy estimates generalized forces from joint trajectories and constrains the estimates using the work–energy relationship. These dynamics help the model distinguish poses in space and locate transitions in time."
   },
@@ -27,6 +29,8 @@ window.PAPERS = [
       { label: "Code", url: "https://github.com/HaoyuJi/SpecScalpel" },
       { label: "Video", url: "https://www.youtube.com/watch?v=2WCINO7EGsE" }
     ],
+    summaryZh: "多尺度滤波器减弱相邻动作共有的频率成分，突出能区分两者的节律，让分割边界更清晰。",
+    summaryEn: "Spectral Scalpel suppresses rhythms shared by neighboring actions to reveal the frequencies that distinguish one movement from the next.",
     abstractZh: "相邻动作常包含相似的节律，导致模型难以判断动作切换的时刻。Spectral Scalpel 用多尺度滤波器减弱共有的频率成分，突出区分动作的频率线索，再通过相邻动作间的差异损失训练分割模型。研究在五个公开数据集上检验了这一方法。",
     abstractEn: "Adjacent actions often share a rhythm that makes the transition between them hard to locate. Spectral Scalpel learns filters that attenuate shared frequencies and emphasize frequencies distinctive to each action. A loss on neighboring segments trains the filters to sharpen these boundaries. The study evaluates the approach on five public datasets."
   },
@@ -38,6 +42,8 @@ window.PAPERS = [
     year: 2025, volume: "34", pages: "7305–7320", role: "first", status: "published", doi: "10.1109/TIP.2025.3624581",
     url: "https://doi.org/10.1109/TIP.2025.3624581",
     links: [{ label: "PDF", url: "https://arxiv.org/pdf/2503.15126" }, { label: "Code", url: "https://github.com/HaoyuJi/TRG-Net" }],
+    summaryZh: "TRG-Net 从文本中构建两张关系图，一张刻画关节间的协作，另一张描述动作类别间的相似性。",
+    summaryEn: "TRG-Net builds two graphs from text to model how joints move together and how action categories relate to one another.",
     abstractZh: "哪些关节会协同运动，哪些动作在语义上相近？TRG-Net 借助大语言模型构建关节关系图和动作关系图。前者随帧和通道调整关节间的信息传递，后者为逐帧分类提供类别关系监督。研究在四个骨架动作数据集上进行了评估。",
     abstractEn: "TRG-Net uses a language model to build two graphs: one describes relationships between joints, the other between actions. The joint graph adapts how features are combined across space and time. The action graph supplies supervision about the relative similarity of action classes. The evaluation covers four public datasets."
   },
@@ -49,6 +55,8 @@ window.PAPERS = [
     year: 2025, volume: "36(9)", pages: "17462–17476", role: "first", status: "published", doi: "10.1109/TNNLS.2025.3563025",
     url: "https://doi.org/10.1109/TNNLS.2025.3563025",
     links: [{ label: "Code", url: "https://github.com/HaoyuJi/ME-ST" }, { label: "PubMed", url: "https://pubmed.ncbi.nlm.nih.gov/40327485/" }],
+    summaryZh: "ME-ST 在不同时间尺度上寻找关键关节和短暂的子动作，利用这些局部线索切分连续动作。",
+    summaryEn: "ME-ST uses attention across joints and time to find brief, distinctive movements that help segment longer action sequences.",
     abstractZh: "动作的识别线索往往集中在特定身体部位和短暂的子动作上。ME-ST 分别沿关节与时间维度分配注意力，在多种时间尺度上提取动作片段，帮助模型从连续骨架序列中区分不同动作。",
     abstractEn: "A movement can be identified by a few joints or a brief sub-action within a longer sequence. ME-ST directs attention across joints and across time to recover these cues at different scales, then uses them to segment continuous skeletal motion."
   },
@@ -60,6 +68,8 @@ window.PAPERS = [
     year: 2024, pages: "400–417", role: "first", status: "published", doi: "10.1007/978-3-031-72949-2_23",
     url: "https://doi.org/10.1007/978-3-031-72949-2_23",
     links: [{ label: "PDF", url: "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/07145.pdf" }, { label: "Code", url: "https://github.com/HaoyuJi/LaSA" }, { label: "Video", url: "https://www.youtube.com/watch?v=502arbZa7bM" }],
+    summaryZh: "LaSA 借助关节和动作的文字描述，学习身体部位间的联系和动作间的语义关系，逐帧识别动作。",
+    summaryEn: "LaSA uses descriptions of joints and actions to guide attention across body parts and teach the model how action categories relate.",
     abstractZh: "LaSA 将关节和动作的文字描述引入骨架时序分割。关节文本帮助模型学习不同身体部位之间的联系，动作文本则为类别之间的语义关系提供监督，由此改善长序列中的逐帧识别。",
     abstractEn: "LaSA brings descriptions of joints and actions into skeleton-based segmentation. Text about joints guides attention between body parts, while descriptions of actions teach the model how categories relate. Both sources of information support frame-level recognition in long motion sequences."
   },
@@ -70,6 +80,8 @@ window.PAPERS = [
     venue: "European Conference on Computer Vision", shortVenue: "ECCV",
     year: 2026, pages: "613–631", role: "co-first", status: "published", doi: "10.1007/978-3-032-37038-9_35",
     url: "https://doi.org/10.1007/978-3-032-37038-9_35",
+    summaryZh: "PhysFlowNet 结合空间与频谱中的物理先验，在降采样时保留水下目标的轮廓和纹理细节。",
+    summaryEn: "PhysFlowNet combines spatial and spectral physics priors with downsampling that preserves fine details for underwater object detection.",
     abstractZh: "水下成像退化会改变目标的外观，使检测模型难以辨认轮廓与纹理。PhysFlowNet 将空间与频谱中的物理先验引入特征学习，在降采样时保留细节，并通过对比学习与不确定性约束训练检测器。",
     abstractEn: "Underwater imaging conditions can distort an object's texture and outline. PhysFlowNet uses physical priors in the spatial and spectral domains to learn a common feature space. Its downsampling method preserves fine structure, while its training objective aligns representations and calibrates uncertainty."
   },
@@ -80,6 +92,8 @@ window.PAPERS = [
     venue: "IEEE Transactions on Circuits and Systems for Video Technology", shortVenue: "IEEE TCSVT",
     year: 2026, volume: "36(5)", pages: "7236–7249", role: "co-first", status: "published", doi: "10.1109/TCSVT.2025.3637737",
     url: "https://doi.org/10.1109/TCSVT.2025.3637737",
+    summaryZh: "模型分别学习骨架的连接结构和关节的运动轨迹，再用文本语义约束动作特征，区分细微的动作变化。",
+    summaryEn: "The model learns skeletal structure and joint motion separately, then uses text to guide the segmentation of fine-grained actions.",
     abstractZh: "该框架分别建模人体骨架的拓扑结构和关节运动轨迹，再借助文本语义约束学习到的动作特征，用于长时骨架序列中的细粒度动作分割。",
     abstractEn: "This framework separates the structure of the skeleton from the motion of its joints. Textual regularization guides the learned features as the model identifies and segments fine-grained actions in long skeleton sequences."
   },
@@ -90,6 +104,8 @@ window.PAPERS = [
     venue: "International Conference on Machine Learning and Cybernetics", shortVenue: "ICMLC",
     year: 2023, pages: "352–357", role: "first", status: "published", doi: "10.1109/ICMLC58545.2023.10327992",
     url: "https://doi.org/10.1109/ICMLC58545.2023.10327992",
+    summaryZh: "人形机器人与孤独症谱系障碍儿童开展表情模仿任务，帮助研究人员评估儿童模仿情绪表达的能力。",
+    summaryEn: "A humanoid robot engages children on the autism spectrum in a structured task to assess how they imitate emotional expressions.",
     abstractZh: "研究使用人形机器人开展情感表情模仿任务，考察孤独症谱系障碍儿童模仿情绪表达的能力，将人机交互引入儿童行为评估。",
     abstractEn: "A humanoid robot serves as an interaction partner in an emotion-imitation task. The study examines how children on the autism spectrum imitate affective expressions in this structured interaction."
   },
@@ -100,6 +116,8 @@ window.PAPERS = [
     venue: "International Conference on Intelligent Robotics and Applications", shortVenue: "ICIRA",
     year: 2026, role: "corresponding", status: "accepted", doi: "", url: "",
     links: [{ label: "Program", url: "https://r2.overlink.top/icira2026/ICIRA-2026-eBOOK.pdf#page=9" }],
+    summaryZh: "DoFA 分两个阶段整合不同感受野的特征，结合目标的局部细节和周围环境来检测水下物体。",
+    summaryEn: "DoFA aggregates features in two stages across multiple receptive fields to detect underwater objects using local detail and surrounding context.",
     abstractZh: "DoFA 面向水下目标检测，从不同感受野提取上下文，再通过两个阶段聚合特征，以同时利用目标局部和周围场景的信息。",
     abstractEn: "DoFA extracts context over multiple receptive fields for underwater detection. Two stages of feature aggregation bring together information about an object and its surroundings."
   },
@@ -110,6 +128,8 @@ window.PAPERS = [
     venue: "International Conference on Intelligent Robotics and Applications", shortVenue: "ICIRA",
     year: 2026, role: "corresponding", status: "accepted", doi: "", url: "",
     links: [{ label: "Program", url: "https://r2.overlink.top/icira2026/ICIRA-2026-eBOOK.pdf#page=9" }],
+    summaryZh: "ANCNet 将抗混叠处理与神经形态特征净化相结合，探索如何在复杂水下场景中检测目标。",
+    summaryEn: "ANCNet explores how combining anti-aliasing with neuromorphic feature cleaning can help detect objects in complex underwater scenes.",
     abstractZh: "ANCNet 探索如何将抗混叠处理与神经形态特征净化结合，用于从复杂水下图像中检测目标。",
     abstractEn: "ANCNet investigates anti-aliasing and neuromorphic feature cleaning for object detection in underwater imagery."
   },
@@ -121,6 +141,8 @@ window.PAPERS = [
     year: 2026, volume: "40(6)", pages: "4203–4211", role: "coauthor", status: "published", doi: "10.1609/aaai.v40i6.42416",
     url: "https://doi.org/10.1609/aaai.v40i6.42416",
     links: [{ label: "PDF", url: "https://ojs.aaai.org/index.php/AAAI/article/download/42416/46377" }],
+    summaryZh: "HKAFER 采用异构克罗内克适配，仅微调视觉编码器中的少量参数，即可提取面部表情特征。",
+    summaryEn: "HKAFER uses heterogeneous Kronecker adaptation to fine-tune a small set of visual encoder parameters for facial expression recognition.",
     abstractZh: "真实场景中的遮挡与姿态变化会影响表情识别。HKAFER 使用异构克罗内克适配方法，以较少的可训练参数微调视觉编码器，提取与面部表情相关的特征。",
     abstractEn: "Occlusion and head pose can obscure the facial regions that convey an expression. HKAFER uses heterogeneous Kronecker adaptation to tune a small set of visual-encoder parameters for expression recognition."
   },
@@ -131,6 +153,8 @@ window.PAPERS = [
     venue: "IEEE Transactions on Cognitive and Developmental Systems", shortVenue: "IEEE TCDS",
     year: 2025, volume: "17(4)", pages: "964–975", role: "coauthor", status: "published", doi: "10.1109/TCDS.2025.3532694",
     url: "https://doi.org/10.1109/TCDS.2025.3532694",
+    summaryZh: "有监督对比学习利用动作标签拉近同类动作的特征、分离异类特征，帮助模型切分连续骨架序列。",
+    summaryEn: "Supervised contrastive learning uses action labels to group similar movements and separate distinct actions in continuous skeleton sequences.",
     abstractZh: "该研究探讨如何在骨架动作分割中使用有监督对比学习。动作标签约束特征之间的距离，使同类动作的表示更接近，并帮助模型区分不同动作。",
     abstractEn: "The study examines supervised contrastive learning for segmentation of skeletal motion. Action labels shape distances between features, bringing examples of the same action together and separating distinct classes."
   },
@@ -142,6 +166,8 @@ window.PAPERS = [
     year: 2025, volume: "55(6)", pages: "2779–2791", role: "coauthor", status: "published", doi: "10.1109/TCYB.2025.3559660",
     url: "https://doi.org/10.1109/TCYB.2025.3559660",
     links: [{ label: "PubMed", url: "https://pubmed.ncbi.nlm.nih.gov/40266863/" }],
+    summaryZh: "时间概率金字塔融合不同时间尺度的动作预测，帮助模型在同一段骨架序列中切分时长各异的动作。",
+    summaryEn: "A temporal pyramid combines predictions across multiple time scales to segment both brief and sustained actions in the same sequence.",
     abstractZh: "持续时间差异较大的动作容易被过度切分，或与相邻动作合并。该方法用时间概率金字塔描述不同尺度上的动作，再融合多个尺度的预测，取得统一的分割结果。",
     abstractEn: "Actions of different durations pose a trade-off between splitting a single action and merging neighboring ones. This method builds a temporal pyramid of action probabilities, then combines predictions across scales to produce a segmentation."
   },
@@ -152,6 +178,8 @@ window.PAPERS = [
     venue: "IEEE International Conference on Control and Automation", shortVenue: "ICCA",
     year: 2026, pages: "2042–2047", role: "coauthor", status: "published", doi: "10.1109/ICCA69928.2026.11618273",
     url: "https://doi.org/10.1109/ICCA69928.2026.11618273",
+    summaryZh: "系统将触屏操作记录与行为视频对应起来，评估孤独症谱系障碍儿童在颜色和形状识别任务中的表现。",
+    summaryEn: "The system pairs touchscreen events with video to assess how children on the autism spectrum identify colors and shapes.",
     abstractZh: "系统在桌面触屏上设置颜色和形状认知任务，将触控事件日志与摄像机记录的行为联系起来，用于评估孤独症谱系障碍儿童在任务中的视觉认知表现。",
     abstractEn: "A tabletop touchscreen presents tasks involving colors and shapes. The system pairs touch-event logs with video of the child's behavior to characterize visual-cognitive performance during the tasks."
   },
@@ -162,6 +190,8 @@ window.PAPERS = [
     venue: "International Conference on Intelligent Robotics and Applications", shortVenue: "ICIRA",
     year: 2025, pages: "534–547", role: "coauthor", status: "published", doi: "10.1007/978-981-95-2101-2_44",
     url: "https://doi.org/10.1007/978-981-95-2101-2_44",
+    summaryZh: "在线检测器通过循环移位重组长期记忆，并筛选近期视频帧中的变化线索，判断此刻正在发生的动作。",
+    summaryEn: "The online detector reorganizes past observations through cyclic shifts and selects cues from recent frames to identify the current action.",
     abstractZh: "在线动作检测需要仅凭当前和以往的视频帧判断正在发生的动作。该方法用循环移位重组长期上下文，并对近期帧进行自适应门控，以提取与当前动作相关的变化线索。",
     abstractEn: "An online detector must identify an action using only frames already seen. This method reorganizes longer-term context through cyclic shifts and gates local features to emphasize changes relevant to the ongoing action."
   },
@@ -172,6 +202,8 @@ window.PAPERS = [
     venue: "International Conference on Intelligent Robotics and Applications", shortVenue: "ICIRA",
     year: 2025, pages: "473–483", role: "coauthor", status: "published", doi: "10.1007/978-981-95-2101-2_39",
     url: "https://doi.org/10.1007/978-981-95-2101-2_39",
+    summaryZh: "轻量模型融合局部特征、多尺度时间注意力与全局信息，以较低的计算开销切分时长各异的动作。",
+    summaryEn: "A lightweight model combines local motion cues, multiscale temporal attention and global context to segment actions of different durations.",
     abstractZh: "该方法逐步整合局部特征、多尺度时间注意力和全局上下文，以较低的计算开销识别不同持续时间的动作片段。研究在两个骨架动作分割基准上评估了这一架构。",
     abstractEn: "This lightweight architecture progressively combines local features, multiscale temporal attention and global context to segment actions at different durations. The study evaluates its balance of accuracy and computational cost on two benchmarks."
   },
@@ -182,6 +214,8 @@ window.PAPERS = [
     venue: "IFAC Symposium on Analysis, Design and Evaluation of Human–Machine Systems", shortVenue: "IFAC HMS",
     year: 2025, volume: "59(35)", pages: "232–237", role: "coauthor", status: "published", doi: "10.1016/j.ifacol.2025.12.481",
     url: "https://doi.org/10.1016/j.ifacol.2025.12.481",
+    summaryZh: "研究分别约束人体关键点的位置和解剖连接关系，考察两项损失对姿态估计模型收敛的影响。",
+    summaryEn: "Two losses supervise keypoint locations and anatomical connections to study how each constraint affects convergence in human pose estimation.",
     abstractZh: "人体姿态估计需要同时考虑单个关键点的位置与关键点之间的结构关系。该研究在训练中分别约束关键点中心和解剖连接关系，考察两种损失对模型收敛的影响。",
     abstractEn: "Human pose estimation depends on both the positions of keypoints and how they are connected. Two training losses supervise their centers and anatomical links. The study examines how these constraints affect convergence."
   },
@@ -192,6 +226,8 @@ window.PAPERS = [
     venue: "International Conference on Intelligent Robotics and Applications", shortVenue: "ICIRA",
     year: 2024, pages: "291–304", role: "coauthor", status: "published", doi: "10.1007/978-981-96-0777-8_21",
     url: "https://doi.org/10.1007/978-981-96-0777-8_21",
+    summaryZh: "系统记录孤独症谱系障碍儿童完成平衡任务时的身体运动，供研究人员分析其平衡表现。",
+    summaryEn: "The system records how children on the autism spectrum move during balance tasks so researchers can assess their performance.",
     abstractZh: "该研究围绕孤独症谱系障碍儿童的平衡能力设计评估系统，考察如何将儿童在平衡任务中的运动表现转化为可分析的行为记录。",
     abstractEn: "This study presents a system for assessing balance in children on the autism spectrum. It examines how movement during a balance task can be captured and analyzed as part of a behavioral assessment."
   },
@@ -202,6 +238,8 @@ window.PAPERS = [
     venue: "IEEE/RSJ International Conference on Intelligent Robots and Systems", shortVenue: "IROS",
     year: 2024, pages: "4896–4903", role: "coauthor", status: "published", doi: "10.1109/IROS58592.2024.10802541",
     url: "https://doi.org/10.1109/IROS58592.2024.10802541",
+    summaryZh: "GroupTrack 利用邻近目标的群体运动模式，预测被遮挡目标的位置，并在前后帧之间匹配目标。",
+    summaryEn: "GroupTrack uses the motion of nearby objects to predict an occluded target’s position and match detections across frames.",
     abstractZh: "在人群密集或遮挡场景中，邻近目标的运动可以辅助估计单个目标的位置。GroupTrack 从相邻轨迹中提取群体运动模式，用于预测轨迹并关联前后帧的检测结果。",
     abstractEn: "The motion of nearby targets can help predict where an occluded target is heading. GroupTrack assembles neighboring tracklets into groups and uses their movement patterns for trajectory prediction and data association."
   },
@@ -213,6 +251,8 @@ window.PAPERS = [
     year: 2024, eprint: "2410.06353", primaryClass: "cs.CV", role: "coauthor", status: "preprint", doi: "10.48550/arXiv.2410.06353",
     url: "https://arxiv.org/abs/2410.06353",
     links: [{ label: "PDF", url: "https://arxiv.org/pdf/2410.06353" }],
+    summaryZh: "LPL 将全身与局部肢体的运动特征分别对齐到相应的文字描述，利用动作间的语义关系辅助逐帧识别。",
+    summaryEn: "LPL aligns whole-body and body-part movements with their text descriptions to guide frame-by-frame action recognition in skeleton sequences.",
     abstractZh: "LPL 同时学习全身运动与局部肢体运动的特征，用于逐帧识别连续骨架序列中的动作。在训练时，模型将这些特征与全身和身体部位两个层次的动作文本描述对齐，使相近动作之间的语义关系能够指导骨架特征学习。",
     abstractEn: "LPL combines whole-body movement with the motion of individual body parts to identify actions frame by frame. During training, it aligns skeleton features with descriptions of the action at both scales. This lets the model use semantic relationships between action labels when learning to distinguish movements."
   },
@@ -223,6 +263,8 @@ window.PAPERS = [
     venue: "ENGINEERING Health and Rehabilitation Engineering", shortVenue: "EHRE",
     year: 2026, volume: "1(1)", pages: "93–107", role: "coauthor", status: "published", doi: "10.2738/ENGHRE.2026.0007",
     url: "https://doi.org/10.2738/ENGHRE.2026.0007",
+    summaryZh: "研究人员将孤独症早期筛查中的连续行为记录切分为可量化的动作片段，从中寻找潜在的行为标志物。",
+    summaryEn: "The framework divides behavioral observations from early autism screening into measurable action segments to investigate potential behavioral biomarkers.",
     abstractZh: "该研究将动作分割用于孤独症早期筛查场景，把连续的行为观察切分为可分析的动作单元，进而提取和研究与筛查相关的行为标志物。",
     abstractEn: "The framework applies action segmentation to behavioral observations collected during early autism screening. It breaks continuous behavior into units that can be measured and used to investigate potential behavioral biomarkers."
   }
