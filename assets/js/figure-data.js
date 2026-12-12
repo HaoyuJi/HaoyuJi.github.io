@@ -1,8 +1,8 @@
 window.PAPER_FIGURES = {
   "lady": {
     "image": "assets/images/research/lady.svg",
-    "captionZh": "动作序列概念图：人体关节姿态随时间变化，运动轨迹与下方的动力学信号相呼应。",
-    "captionEn": "Concept illustration of changing joint poses and dynamic signals across a walking sequence.",
+    "captionZh": "从行走到奔跑，连续的关节姿态与下方的动力学信号相呼应。",
+    "captionEn": "A sequence of poses shows the transition from walking to running above a stylized dynamics signal.",
     "sourceFigure": {
       "image": "assets/images/research/lady-framework.webp",
       "width": 2300, "height": 951,

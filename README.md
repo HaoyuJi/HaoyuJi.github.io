@@ -24,8 +24,8 @@ npm run dev
 | 页面结构、首页代表作顺序 | `scripts/build.mjs` |
 | 首屏时间轴、自动旋转与切换 | `assets/js/motion.js`、`assets/styles/stage.css` |
 | 三维网格与骨架、单人步态、双人互动 | `assets/js/runner.js`、`assets/js/duet.js` |
-| 代表作配图的动态轨迹 | `scripts/figure-traces.mjs` |
-| 代表作画廊 | `assets/js/gallery.js`、`assets/styles/gallery.css` |
+| 论文封面的动态轨迹 | `scripts/figure-traces.mjs` |
+| 论文封面墙 | `assets/js/gallery.js`、`assets/styles/gallery.css` |
 | 全站搜索、快捷键 | `scripts/build.mjs` 中的 `searchData`、`assets/js/quick-search.js`、`assets/styles/quick-search.css` |
 | 导航、检索和论文筛选 | `assets/js/site.js` |
 | 论文详情、图片放大和引用 | `scripts/paper-detail.mjs`、`assets/js/paper-detail.js` |
@@ -33,7 +33,9 @@ npm run dev
 
 每篇论文使用固定的 `id` 生成独立页面及对应英文版。给论文添加图片时，在图注数据中使用同一 `id`。主页和论文正文均在构建时生成，可直接分享、检索，或关闭 JavaScript 阅读。
 
-首页数字由论文与学术履历数据自动统计。代表作画廊与首页共用 `selected` 列表。有原始框架图的论文可以在画廊中切换查看。添加框架图时，填写原始像素宽高以预留版面。构建阶段通过 `scripts/optimize-figures.mjs` 精简发布目录下的 SVG，源图保留原样。
+首页数字由论文与学术履历数据自动统计。代表作由 `selected` 指定。[中文封面墙](https://haoyuji.github.io/#covers)和[英文封面墙](https://haoyuji.github.io/en/#covers)按全部论文的顺序展示。
+
+修改 `scripts/art/` 中的插图后运行 `node scripts/render-covers.mjs`，再运行 `npm run build`。请连同 `assets/images/research/` 下生成的 SVG 一起提交。有原始框架图的论文可以在画廊中切换查看。添加框架图时，填写原始像素宽高以预留版面。构建阶段通过 `scripts/optimize-figures.mjs` 精简发布目录下的 SVG，源图保留原样。
 
 ## 首屏与检索
 

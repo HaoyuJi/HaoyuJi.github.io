@@ -11,7 +11,7 @@ try {
   const page = await browser.newPage({viewport:{width:1000,height:550},deviceScaleFactor:1.5});
   const hall = await readFile(asset('images/atrium.svg'),'base64');
   await page.setContent(`<style>
-    body { margin:0; background:#0a171e url(data:image/svg+xml;base64,${hall}) -300px -300px/1600px 1100px no-repeat; }
+    body { margin:0; background:#101113 url(data:image/svg+xml;base64,${hall}) -300px -300px/1600px 1100px no-repeat; }
     canvas { width:1000px; height:550px; display:block; mix-blend-mode:screen; }
   </style><canvas></canvas>`);
   for (const js of ['runner','duet']) await page.addScriptTag({path:asset('js/' + js + '.js')});

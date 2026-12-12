@@ -52,14 +52,14 @@ window.createMotionModel = function createMotionModel(canvas, paired = false) {
     }));
     surfaces[part]={rings,count};
   }
-  const sprites = ['#fff3bf','#8dfff2'].map((c,i)=>{
+  const sprites = ['#fff3bf','#f1f8ff'].map((c,i)=>{
     const spot=document.createElement('canvas');
     spot.width=spot.height=64;
     const g=spot.getContext('2d'), gradient=g.createRadialGradient(32,32,0,32,32,32);
     gradient.addColorStop(0,'#fff');
     gradient.addColorStop(.16,c);
-    gradient.addColorStop(.22,i?'#72ffdca8':'#ffdb7da8');
-    gradient.addColorStop(.47,i?'#7afcdb43':'#ffcb6843');
+    gradient.addColorStop(.22,i?'#bedaffa8':'#ffdb7da8');
+    gradient.addColorStop(.47,i?'#b7e5ff43':'#ffcb6843');
     gradient.addColorStop(1,'#fff0');
     g.fillStyle=gradient;g.fillRect(0,0,64,64);
     return spot;
@@ -99,13 +99,13 @@ window.createMotionModel = function createMotionModel(canvas, paired = false) {
       }
       prev={vertices,lo,hi};
     }
-    ctx.fillStyle=warm ? (near?'#df86497a':'#93504b8a') : near?'#138d8887':'#194453c4';
+    ctx.fillStyle=warm ? (near?'#fd65357a':'#93504b8a') : near?'#658aa287':'#273b47c4';
     ctx.fill(skin);
     ctx.lineWidth=.86;
-    ctx.strokeStyle=warm ? (near?'#ffd998ab':'#ffae8875') : near?'#86f8e386':'#77d8e785';
+    ctx.strokeStyle=warm ? (near?'#ffcbaaab':'#ffae8875') : near?'#d4eeff98':'#bfd5e68c';
     ctx.stroke(net);
     ctx.lineWidth=1.65;
-    ctx.strokeStyle=warm ? (near?'#fff1b6ee':'#ffcda3a0') : near?'#bdfff1d1':'#97e1ebb8';
+    ctx.strokeStyle=warm ? (near?'#fff0c4ee':'#ffcda3a0') : near?'#f2faffef':'#c0d7e8c8';
     ctx.stroke(rim);
   }
 
@@ -150,7 +150,7 @@ window.createMotionModel = function createMotionModel(canvas, paired = false) {
     }
     base=height;
     for (const points of [hand,foot]) {
-      ctx.strokeStyle=points===hand?'#ffd595':'#80ffe2';
+      ctx.strokeStyle=points===hand?'#ffd595':'#d5eeff';
       ctx.fillStyle=ctx.strokeStyle;
       for (let j=1;j<points.length;j++) {
         ctx.globalAlpha=(1-j/10)*alpha;
@@ -217,7 +217,7 @@ window.createMotionModel = function createMotionModel(canvas, paired = false) {
           path.moveTo(...project(chain[0]));
           for (const joint of chain.slice(1)) path.lineTo(...project(joint));
         }
-        ctx.strokeStyle=near?'#b6ffeb':'#60b8d6';ctx.lineWidth=near?4.3:3;ctx.stroke(path);
+        ctx.strokeStyle=near?'#ecf6ff':'#a5bbc6';ctx.lineWidth=near?4.3:3;ctx.stroke(path);
       }
       const head=add(chin,[0,.11,0]);
       ctx.beginPath();

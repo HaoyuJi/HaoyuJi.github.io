@@ -21,22 +21,22 @@ window.createDuet = function createDuet({ctx,project,surface,marker,layers,add,s
   }
   function floor(angle) {
     const o=[0,0,0];
-    for(let i=1;i<=5;i++) circle(o,.27*i,'#66d6e63d',i===5?1.8:1);
+    for(let i=1;i<=5;i++) circle(o,.27*i,'#dfecfd4d',i===5?1.8:1);
     for(let j=0;j<90;j++){
       const a=angle+j*tau/90;
       const ray=r=>[r*cos(a),0,r*sin(a)];
-      line([ray(j%5?1.31:1.25),ray(1.35)],j%5?'#6ec7c480':'#aaf3ee',1.45);
+      line([ray(j%5?1.31:1.25),ray(1.35)],j%5?'#c5cccf8e':'#e2f5ff',1.45);
     }
-    circle(o,1.35,'#94ffe3',2.8,null,angle,angle+.94);
-    circle(o,1.35,'#ffce88',2.8,null,angle+Math.PI,angle+4);
-    circle(o,1.42,'#70d4e249');
+    circle(o,1.35,'#f6f4ed',2.8,null,angle,angle+.94);
+    circle(o,1.35,'#ff6a44',2.8,null,angle+Math.PI,angle+4);
+    circle(o,1.42,'#dbecf549');
   }
   function table() {
-    const metal='#63b5cd95';
+    const metal='#b8d1e3ad';
     circle([0,.015,0],.244,metal,1.7,'#18324f63');
     for(const x of [-.044,.044]) line([[x,.02,0],[x,.62,0]],metal,1.8);
     circle([0,.62,0],.48,metal,2);
-    circle([0,.65,0],.48,'#acf5f1c4',2,'#2a92a237');
+    circle([0,.65,0],.48,'#edf6ffcf',2,'#9bb8c522');
     circle([0,.65,0],.43,metal);
     const jar=[-.31,.65,.085];
     circle(jar,.049,'#62eef3',1.4,'#34afb9ad');
@@ -46,7 +46,7 @@ window.createDuet = function createDuet({ctx,project,surface,marker,layers,add,s
   }
   function seat(x,y,s,dir) {
     const point=(u,v,w)=>[x+u*dir*s,y+v*s,w*s];
-    const steel=dir>0?'#89dbe6a3':'#eac598a8';
+    const steel=dir>0?'#b8d1e3bf':'#eac598a8';
     for(const side of [-.19,.19]) {
       line([point(-.22,-y/s,side),point(-.16,0,side),point(-.23,.4,side)],steel,2.6);
       line([point(.23,-y/s,side),point(.17,0,side),point(-.16,0,side)],steel,2.6);
@@ -98,7 +98,7 @@ window.createDuet = function createDuet({ctx,project,surface,marker,layers,add,s
       mesh(l.arm,l.wrist,'lower',front);
       mesh(l.wrist,l.fingers,'hand',front);
     }
-    const ink=child?'#ffdd9f':'#92ffea';
+    const ink=child?'#ffd0b3':'#e2efff';
     layers(blend,()=>{
       limb(far,false);
       mesh(add(hip,offset(0,-.047)),back,'torso');
@@ -107,7 +107,7 @@ window.createDuet = function createDuet({ctx,project,surface,marker,layers,add,s
       limb(near,true);
     },()=>{
       for(const l of [far,near]){
-        const color=l===near?ink:child?'#e49674':'#63adc4';
+        const color=l===near?ink:child?'#e49674':'#b8d4e5';
         line([l.toe,l.ankle,l.knee,l.thigh,hip,back,l.socket,l.arm,l.wrist,l.fingers],color,l===near?4.6:3);
       }
       line([back,chin],ink,3.6);
@@ -132,7 +132,7 @@ window.createDuet = function createDuet({ctx,project,surface,marker,layers,add,s
         sphere.addColorStop(0,'#8df6ff13');sphere.addColorStop(.78,'#85deed41');sphere.addColorStop(1,'#beffffa8');
         ctx.fillStyle=sphere;
         ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fill();
-        ctx.lineWidth=1.5;ctx.strokeStyle=i%2?'#f8d5aa':'#a0fff1';ctx.stroke();
+        ctx.lineWidth=1.5;ctx.strokeStyle=i%2?'#f8d5aa':'#e3fcff';ctx.stroke();
         ctx.beginPath();ctx.arc(x,y,.77*r,3.6,4.39);ctx.lineWidth=2.8;ctx.strokeStyle='#ffffff';ctx.stroke();
       } else {
         const v=(u-1)*10;

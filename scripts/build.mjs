@@ -19,7 +19,7 @@ const siteURL = 'https://haoyuji.github.io/';
 // Invalidate only changed styles and scripts, including after a Pages redeploy.
 const versions = new Map();
 for (const asset of ['styles/site.css', 'styles/paper-detail.css', 'js/site.js',
-  'js/motion.js', 'js/runner.js', 'js/duet.js', 'styles/gallery.css', 'js/gallery.js', 'styles/stage.css', 'styles/quick-search.css', 'js/quick-search.js', 'js/paper-detail.js', 'images/monogram.svg']) {
+  'js/motion.js', 'js/runner.js', 'js/duet.js', 'styles/gallery.css', 'js/gallery.js', 'styles/stage.css', 'styles/quick-search.css', 'js/quick-search.js', 'js/paper-detail.js', 'images/monogram.svg', 'images/duet.jpg']) {
   const file = 'assets/' + asset;
   const contents = await readFile(path.join(root, file));
   versions.set(file, createHash('sha256').update(contents).digest('hex').slice(0, 10));
@@ -28,8 +28,10 @@ const strideImage = 'assets/images/stride.webp';
 const interactionImage = 'assets/images/duet.jpg';
 const selected = ['lady', 'spectral-scalpel', 'lasau', 'relational-graph', 'snippet-transformer', 'physflownet', 'topology-motion'];
 const traces = {};
-for (const id of selected) {
-  traces[id] = traceOverlay(id, await readFile(path.join(root,figures[id].image), 'utf8'));
+for (const [id, figure] of Object.entries(figures)) {
+  const source = await readFile(path.join(root,figure.image),'utf8');
+  versions.set(figure.image, createHash('sha256').update(source).digest('hex').slice(0,10));
+  traces[id] = traceOverlay(source);
 }
 const html = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const zh = (lang, cn, en) => lang === 'zh' ? cn : en;
@@ -132,11 +134,12 @@ function hero(lang, file) {
       </div>
       <figure class="hero-figure">
         <div class="study paired at-rest">
+          <div class="fragments" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div class="stage-art">
             <div class="interaction">
               <canvas class="duet" width="1000" height="550" role="img" aria-label="${zh(lang,'研究者举起泡泡棒吹出泡泡，儿童伸手触碰。下方色带表示四个动作阶段。','A researcher raises a wand and blows bubbles. A child reaches out to touch them. Four segments on the timeline show the stages.')}"></canvas>
               <img hidden data-src="${rel(file,interactionImage)}" width="1500" height="825" alt="${zh(lang,'研究者和儿童玩泡泡的动作序列','Sequence of a researcher and child playing with bubbles')}">
-              <noscript><style>.interaction canvas,.study .study-controls[hidden]{display:none!important}.hero *,.hero *::before,.highlights-inner{animation:none!important}</style><img src="${rel(file,interactionImage)}" width="1500" height="825" alt="${zh(lang,'研究者吹出泡泡，儿童伸手触碰。','A child reaches for bubbles blown by a researcher.')}"></noscript>
+              <noscript><style>.interaction canvas,.study .study-controls[hidden]{display:none!important}.hero *,.hero *::before,.hero *::after,.highlights-inner{animation:none!important}</style><img src="${rel(file,interactionImage)}" width="1500" height="825" alt="${zh(lang,'研究者吹出泡泡，儿童伸手触碰。','A child reaches for bubbles blown by a researcher.')}"></noscript>
             </div>
             <div class="stride" hidden>
               <template>
@@ -217,10 +220,10 @@ function quickLinks(p, lang, file) {
 function paperCard(p, lang, file, featured) {
   const href = rel(file,paperPath(lang,p.id));
   const title = featured ? html(p.title).replace(/^(LaDy|Spectral Scalpel):/, '<em>$1</em>:') : html(p.title);
-  const framework = featured && figures[p.id].sourceFigure;
+  const framework = figures[p.id].sourceFigure;
   const extra = framework ? ` data-framework="${rel(file,framework.image)}" data-caption="${html(localized(framework,lang,'caption'))}" data-credit="${html(framework.sourceUrl)}"` : '';
   return `<article class="paper-card" data-year="${p.year}" data-role="${p.role}" data-venue="${html(p.venue)}"${extra}>
-    <a class="thumb" href="${href}" aria-label="${html(p.title)}" tabindex="-1"><img src="${rel(file,figures[p.id].image)}" width="800" height="444" loading="lazy" fetchpriority="low" alt="">${featured ? traces[p.id] : ''}</a>
+    <a class="thumb" href="${href}" aria-label="${html(p.title)}" tabindex="-1"><img src="${rel(file,figures[p.id].image)}" width="800" height="444" loading="lazy" fetchpriority="low" alt="">${traces[p.id] || ''}</a>
     <div class="card-content">
       <div class="paper-meta"><span class="venue">${html(venue(p))}${statusSuffix(p,lang)}</span><span class="role">${html(authorship(p,lang))}</span></div>
       <h3 lang="en"><a href="${href}">${title}</a></h3>
@@ -238,7 +241,7 @@ function publications(lang,file) {
   return `<section id="publications" class="pub-section" tabindex="-1"><div class="container">
     <div class="section-head" id="first">
       <h2>${zh(lang,'研究论文','Publications')}</h2>
-      <button type="button" class="gallery-trigger" hidden aria-haspopup="dialog" aria-label="${zh(lang,'浏览七篇代表作','Browse seven featured papers')}">${icon('gallery')}<span>${zh(lang,'代表作画廊','Gallery')}</span></button>
+      <button type="button" id="covers" class="gallery-trigger" hidden aria-haspopup="dialog" aria-label="${zh(lang,'浏览所有论文封面','Browse all publication covers')}">${icon('gallery')}<span>${zh(lang,'封面墙','Covers')}</span></button>
       <div class="segmented" aria-label="${zh(lang,'论文列表','Publication list')}">
         <a data-view="featured" href="#featured" aria-current="true">${zh(lang,'代表作','Featured')} <span>${selected.length}</span></a>
         <a data-view="all" href="#all">${zh(lang,'全部论文','All papers')} <span>${papers.length}</span></a>

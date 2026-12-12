@@ -1,17 +1,24 @@
 (() => {
   const open = document.querySelector('.gallery-trigger');
-  const cards = [...document.querySelectorAll('#featured .paper-card')];
+  const cards = [...document.querySelectorAll('#all .paper-card')];
   if (!open || !window.HTMLDialogElement || !cards.length) return;
   const zh = document.documentElement.lang.startsWith('zh');
   const t = (cn,en) => zh ? cn : en;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const dialog = document.createElement('dialog');
   dialog.className = 'gallery';
-  dialog.setAttribute('aria-label',t('代表作画廊','Featured research'));
+  dialog.setAttribute('aria-label',t('论文封面墙','Publication covers'));
   const arrow = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg>';
   dialog.innerHTML = `
     <div class="gallery-top">
-      <div class="gallery-label">${t('代表作','Featured research')}<span class="gallery-index"></span></div>
+      <div class="gallery-label">
+        <button class="gallery-grid" type="button">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+          ${t('全部封面','All covers')}
+        </button>
+        <strong>${t('论文封面墙','Publication covers')}</strong>
+        <span class="gallery-index"></span>
+      </div>
       <button class="gallery-mode" type="button"></button>
       <button class="gallery-close" autofocus type="button" aria-label="${t('关闭画廊','Close gallery')}">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg>
@@ -46,6 +53,10 @@
   const el = q => dialog.querySelector(q);
   const stage = el('.gallery-stage');
   const mode = el('.gallery-mode');
+  const gridButton = el('.gallery-grid');
+  const strip = el('.gallery-strip');
+  const countLabel = el('.gallery-index');
+  const board = () => dialog.classList.contains('show-board');
   const viewport = el('.gallery-window');
   const art = el('.gallery-art');
   const image = el('.gallery-art img');
@@ -59,13 +70,30 @@
     thumbs = cards.map((card,i) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.setAttribute('aria-label',card.querySelector('h3').textContent);
+      button.title = card.querySelector('h3').textContent;
+      button.setAttribute('aria-label',button.title);
       const thumb = document.createElement('img');
       thumb.src = card.querySelector('.thumb img').src;
       thumb.alt = '';
-      button.append(thumb);
-      button.addEventListener('click',() => show(i));
-      el('.gallery-strip').append(button);
+      const meta = document.createElement('span');
+      meta.textContent = card.querySelector('.venue').textContent.split(' · ')[0];
+      const serial = document.createElement('b');
+      serial.textContent = String(i+1).padStart(2,'0');
+      const caption = document.createElement('span');
+      caption.className = 'cover-name';
+      caption.lang = 'en';
+      caption.textContent = card.querySelector('h3').textContent;
+      button.append(thumb, serial, meta, caption);
+      button.addEventListener('click',() => {
+        if (board()) {
+          strip.scrollTop=0;
+          dialog.classList.remove('show-board');
+          gridButton.focus({preventScroll:true});
+          index = i;
+        }
+        show(i);
+      });
+      strip.append(button);
       return button;
     });
   }
@@ -84,6 +112,9 @@
       links[0].href = credit;
       links[1].href = card.dataset.framework;
     }
+    panel.querySelector('.signal-trace')?.remove();
+    const trace = card.querySelector('.signal-trace');
+    if (motion.matches && !framework && trace) figure.after(trace.cloneNode(true));
     figure.alt = framework ? caption : title;
     figure.src = framework ? card.dataset.framework : card.querySelector('.thumb img').src;
     panel.querySelector('.gallery-meta').textContent =
@@ -140,11 +171,12 @@
     resetZoom();
     paint(stage,index,framework);
     if (returnToText) stage.scrollTop = overviewTop;
-    el('.gallery-index').textContent = String(index+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0');
+    countLabel.textContent = String(index+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0');
     mode.hidden = !cards[index].dataset.framework;
     mode.textContent = framework ? t('返回简介','Overview') : t('方法框架','Method diagram');
     thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
     if (thumbs.includes(document.activeElement)) thumbs[index].focus({preventScroll:true});
+    if (dialog.open && !board()) centerThumb();
     if (!animate) return;
     if (direction) {
       settle(dx+distance,dx,-distance);
@@ -192,13 +224,47 @@
   zoomButton.addEventListener('click',toggleZoom);
   window.addEventListener('resize',()=>{ if (zoom) resetZoom(); });
 
-  open.hidden = false;
-  function launch() {
-    if (!thumbs) buildStrip();
-    show(index);
-    dialog.showModal();
+  // The contact sheet and the slide navigator share one set of images.
+  // Switching layouts never changes the underlying order or page filters.
+  function centerThumb() {
+    const active=thumbs[index];
+    strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
   }
-  open.addEventListener('click',launch);
+  function openBoard(focus) {
+    clearSlide();
+    resetZoom();
+    dialog.classList.add('show-board');
+    countLabel.textContent=String(cards.length).padStart(2,'0');
+    if (focus) {
+      thumbs[index].focus({preventScroll:true});
+      thumbs[index].scrollIntoView({block:'nearest'});
+    } else strip.scrollTop=0;
+  }
+  open.hidden = false;
+  function launch(sheet = true) {
+    if (!thumbs) buildStrip();
+    if (sheet) openBoard(false);
+    else {
+      dialog.classList.remove('show-board');
+      show(index);
+    }
+    dialog.showModal();
+    if (sheet) { strip.scrollTop=0; strip.scrollLeft=0; }
+    else centerThumb();
+  }
+  // #covers can be shared in either language. Keep existing search terms
+  // and restore the list's original anchor without adding a history entry.
+  const anchor = '#' + open.id;
+  open.addEventListener('click',()=>{
+    history.replaceState({...history.state, coversFrom:location.hash},'',anchor);
+    launch();
+  });
+  function followAnchor() {
+    if (location.hash===anchor && !dialog.open) launch();
+    else if (location.hash!==anchor && dialog.open) dialog.close();
+  }
+  window.addEventListener('hashchange',followAnchor);
+  gridButton.addEventListener('click',()=>openBoard(true));
 
   // Preserve the reading position on Back even if the browser evicts this page.
   el('.gallery-actions').addEventListener('click',e => {
@@ -207,17 +273,26 @@
   });
   window.addEventListener('pageshow',() => {
     const {galleryReturn, ...state} = history.state || {};
-    if (!galleryReturn) return;
-    history.replaceState(state,'');
-    if (dialog.open || performance.getEntriesByType('navigation')[0]?.type!=='back_forward') return;
+    if (galleryReturn) history.replaceState(state,'');
+    if (!galleryReturn || dialog.open || performance.getEntriesByType('navigation')[0]?.type!=='back_forward') {
+      followAnchor();
+      return;
+    }
     index = wrap(galleryReturn.index);
     open.focus({preventScroll:true});
-    launch();
+    launch(false);
     stage.scrollTop = galleryReturn.top;
   });
   el('.gallery-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',e => { if (e.target===dialog) dialog.close(); });
   dialog.addEventListener('close',()=>{
+    if (location.hash===anchor) {
+      const {coversFrom='#publications', ...state}=history.state || {};
+      const url=new URL(location.href);
+      url.hash=coversFrom;
+      history.replaceState(state,'',url);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    }
     gesture = null;
     stage.classList.remove('dragging');
     clearSlide();
@@ -230,7 +305,13 @@
     if (e.altKey || e.ctrlKey || e.metaKey || !e.key.startsWith('Arrow')) return;
     const dx = Number(e.key==='ArrowRight')-Number(e.key==='ArrowLeft');
     const dy = Number(e.key==='ArrowDown')-Number(e.key==='ArrowUp');
-    if (zoom && e.target===zoomButton) pan(zoom.x-dx*90,zoom.y-dy*90);
+    if (board()) {
+      const cols=getComputedStyle(strip).gridTemplateColumns.split(' ').length;
+      const current=thumbs.indexOf(document.activeElement);
+      const next=current<0?0:Math.max(0,Math.min(cards.length-1,current+dx+dy*cols));
+      thumbs[next].focus();
+    }
+    else if (zoom && e.target===zoomButton) pan(zoom.x-dx*90,zoom.y-dy*90);
     else if (dx) show(index+dx);
     else return;
     e.preventDefault();

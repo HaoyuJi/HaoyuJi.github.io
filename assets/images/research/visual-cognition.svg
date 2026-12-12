@@ -1,1 +1,104 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 444" width="800" height="444" role="img"><title>Concept illustration of a child interacting with visual stimuli on a display.</title><defs ><linearGradient id="bg" x2="100%" y2="60%"><stop stop-color="#e6e7de"/><stop offset="100%" stop-color="#edddca"/></linearGradient></defs><rect x="0.0" y="0.0" width="800.0" height="444.0" fill="url(#bg)" /><defs ><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2.0" cy="2.0" r="1.00" fill="#75897d" /></pattern></defs><rect x="0.0" y="0.0" width="800.0" height="444.0" fill="url(#dots)" opacity="0.18"/><g transform="translate(175 223) scale(1.09)"><path d="M-38 96 Q-39 67 -19 55 Q-12 48 -15 33 Q-36 20 -35 -11 Q-36 -48 -13 -60 Q14 -74 33 -50 Q43 -38 42 -21 L49 -8 Q53 -3 43 0 Q44 19 31 22 Q20 25 14 24 L16 45 Q43 58 50 95" fill="#d6bd9f" stroke="#877c67" stroke-width="2" /><path d="M23 -23 Q30 -27 34 -23" fill="none" stroke="#877c67" stroke-width="2" /><path d="M32 9 q6 2 11 -1" fill="none" stroke="#877c67" stroke-width="1.4" /><path d="M-34 -15 Q-39 -50 -18 -60 Q4 -76 26 -59 Q36 -53 37 -42 Q13 -40 -3 -51 Q-6 -28 -21 -13" fill="#877c67" stroke="#877c67" stroke-width="1.4" opacity=".64"/></g><rect x="372.0" y="100.0" width="246.0" height="169.0" fill="#d2dcd1" stroke="#5d7b73" stroke-width="2.4" rx="8"/><rect x="386.0" y="113.0" width="218.0" height="142.0" fill="#eaf0de" /><path d="M482 269v25h28v-25 M458 296h75" fill="none" stroke="#608278" stroke-width="2" /><circle cx="445.0" cy="177.0" r="20.00" fill="#97b6a1" /><rect x="482.0" y="178.0" width="34.0" height="34.0" fill="#d9ba84" /><polyline points="557.0,140.0 581.0,178.0 533.0,178.0 557.0,140.0" fill="#99a2b6" stroke="#9192a6" stroke-width="1" /><path d="M230 194Q300 142 430 174" fill="none" stroke="#7d9890" stroke-width="1.4" stroke-dasharray="4 5"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="444" viewBox="0 0 800 444" role="img">
+  <title>An Interactive System for Assessing Visual-Cognitive Abilities in Children with Autism Spectrum Disorder</title>
+  <defs>
+    <path id="signal-0" d="M146 418L296 396L395 311L448 271L487 236"/>
+    <path id="signal-1" d="M212 181L487 236L669 87"/>
+    <pattern id="press" width="3" height="3" patternUnits="userSpaceOnUse">
+      <path fill="#151014" opacity=".17" d="M0 0h1v1H0z"/>
+      <path fill="#fff4ef" opacity=".16" d="M1 2h1v1H1z"/>
+    </pattern>
+  </defs>
+  <defs>
+  <pattern id="vc" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+  <circle cx="2" cy="2" r="0.92" fill="#f4f0e5"/>
+  </pattern>
+  <pattern id="vc2" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(24)">
+  <circle cx="2.5" cy="2.5" r="1.1500000000000001" fill="#101519"/>
+  </pattern>
+  <pattern id="vcgrid" width="57" height="57" patternUnits="userSpaceOnUse">
+  <path d="M0 0H57M0 0V57" fill="none" stroke="#87959d" stroke-width="1.5" opacity="0.45"/>
+  <circle cx="0" cy="0" r="3" fill="#87959d"/>
+  </pattern>
+  </defs>
+  <path d="M0 0H800V444H0Z" fill="#17232e"/>
+  <path d="M56 0H691L262 386L0 314Z" fill="#314656" opacity="1"/>
+  <path d="M217 0H419L199 290L56 294Z" fill="url(#vc)" opacity="0.35"/>
+  <path d="M426 0H445L248 278H226Z" fill="#f4f0e5" opacity="0.7"/>
+  <path d="M685 0H800V114L254 391Z" fill="#fa3926" opacity="1"/>
+  <path d="M216 234L441 0M245 235L703 0M231 245L800 48M183 215L393 0" fill="none" stroke="#f4f0e5" stroke-width="0.5" opacity="0.55"/>
+  <path d="M205 205L684 75L800 182V444H360L196 267Z" fill="#101519" opacity="1"/>
+  <path d="M205 205L684 75L822 195L830 322L318 482L185 235Z" fill="#c5cfd0" opacity="1"/>
+  <path d="M208 211L681 89L854 254L360 441Z" fill="#101519" opacity="1"/>
+  <path d="M310 215L676 116L823 244L421 383Z" fill="#f4f0e5" opacity="1"/>
+  <g transform="matrix(1 -.288 .54 .53 312 217)">
+  <path d="M0 0H370V258H0Z" fill="url(#vcgrid)"/>
+  <path d="M0 0H370V9H0Z M361 0H370V258H361Z" fill="#87959d" opacity="1"/>
+  <path d="M37 42H107V112H37Z" fill="#1749c4" opacity="1"/>
+  <path d="M246 113L292 22L337 113Z" fill="#101519" opacity="1"/>
+  <circle cx="137" cy="116" r="52" fill="#fa3926"/>
+  <circle cx="137" cy="116" r="66" fill="none" stroke="#fa3926" stroke-width="1.2" opacity="1"/>
+  <circle cx="137" cy="116" r="86" fill="none" stroke="#101519" stroke-width="1" opacity="0.42"/>
+  <path d="M46 214L77 158L105 214Z" fill="#101519" opacity="0.4"/>
+  <path d="M201 159H268V226H201Z" fill="#fa3926" opacity="1"/>
+  <circle cx="314" cy="194" r="25" fill="#1749c4"/>
+  <path d="M24 31V18H43 M328 18H347V31 M24 218V236H41 M348 219V236H329" fill="none" stroke="#101519" stroke-width="2" opacity="1"/>
+  </g>
+  <path d="M707 401L800 360V444H624Z" fill="#87959d" opacity="1"/>
+  <path d="M632 444L800 369V398L700 444Z" fill="url(#vc2)" opacity="1"/>
+  <path d="M514 381L800 272V287L533 393Z" fill="#344148" opacity="1"/>
+  <path d="M555 384l12 8" fill="none" stroke="#f4f0e5" stroke-width="1" opacity="0.8"/>
+  <path d="M572 377.8l12 8" fill="none" stroke="#f4f0e5" stroke-width="1" opacity="0.8"/>
+  <path d="M589 371.6l12 8" fill="none" stroke="#f4f0e5" stroke-width="1" opacity="0.8"/>
+  <path d="M606 365.4l12 8" fill="none" stroke="#f4f0e5" stroke-width="1" opacity="0.8"/>
+  <path d="M623 359.2l12 8" fill="none" stroke="#f4f0e5" stroke-width="1" opacity="0.8"/>
+  <path d="M640 353l12 8" fill="none" stroke="#f4f0e5" stroke-width="1" opacity="0.8"/>
+  <path d="M657 346.8l12 8" fill="none" stroke="#f4f0e5" stroke-width="1" opacity="0.8"/>
+  <path d="M674 340.6l12 8" fill="none" stroke="#f4f0e5" stroke-width="1" opacity="0.8"/>
+  <path d="M691 334.4l12 8" fill="none" stroke="#f4f0e5" stroke-width="1" opacity="0.8"/>
+  <path d="M708 328.2l12 8" fill="none" stroke="#f4f0e5" stroke-width="1" opacity="0.8"/>
+  <path d="M725 322l12 8" fill="none" stroke="#f4f0e5" stroke-width="1" opacity="0.8"/>
+  <path d="M680 93L733 31L755 33L772 42L772 132L748 143L723 75L697 105Z" fill="#101519" opacity="1"/>
+  <path d="M696 64L734 36L750 42L726 88L711 96Z" fill="#c5cfd0" opacity="1"/>
+  <path d="M650 96L658 62L703 50L735 64L744 99L692 118Z" fill="#101519" opacity="1"/>
+  <path d="M657 64L703 49L734 63L686 84Z" fill="#f4f0e5" opacity="1"/>
+  <path d="M686 84L734 63L744 99L692 118Z" fill="#87959d" opacity="1"/>
+  <circle cx="669" cy="87" r="16" fill="#344148"/>
+  <circle cx="669" cy="87" r="13" fill="none" stroke="#c5cfd0" stroke-width="1.5" opacity="1"/>
+  <circle cx="669" cy="87" r="8" fill="#101519"/>
+  <circle cx="669" cy="87" r="4" fill="#fa3926"/>
+  <path d="M487 236L669 87L719 241Z" fill="#fa3926" opacity="0.12"/>
+  <path d="M487 236L669 87L719 241" fill="none" stroke="#fa3926" stroke-width="1.6" opacity="0.88" stroke-dasharray="6 4"/>
+  <g id="observer">
+  <path d="M0 0H171Q227 40 223 137L230 161L229 190L247 222Q250 235 233 234L228 249L220 258L214 277L203 289L162 284L152 326L220 378L132 444H0Z" fill="#f4f0e5" opacity="1"/>
+  <path d="M152 326L162 284L203 289L170 258L169 232L118 239L87 317L145 361Z" fill="#87959d" opacity="1"/>
+  <path d="M80 265L137 319L111 300L69 308Z" fill="#c5cfd0" opacity="1"/>
+  <path d="M0 0H170L201 20L196 10Q242 35 245 103L234 82L236 167L216 131L203 171L181 142L157 192L145 195L127 241L104 269L109 247L78 282L80 265L45 300L31 282L0 271Z" fill="#101519" opacity="1"/>
+  <path d="M0 74L70 45L146 60L176 80L91 70L117 86L39 94L0 119Z" fill="#344148" opacity="1"/>
+  <path d="M0 171L73 131L150 114L51 202L80 162L0 226Z" fill="url(#vc)" opacity="0.58"/>
+  <path d="M35 11L118 4L187 41L200 66L148 30Z" fill="#87959d" opacity="0.67"/>
+  <path d="M182 137L203 173L201 235L186 211L155 241L165 201Z" fill="#c5cfd0" opacity="1"/>
+  <path d="M156 180Q136 149 119 174Q107 193 135 226Q151 237 160 213Z" fill="#c5cfd0" opacity="1"/>
+  <path d="M132 199Q120 171 138 178L149 199L140 204" fill="none" stroke="#344148" stroke-width="4" opacity="1"/>
+  <path d="M201 167L219 157L227 162Z M205 181L227 172L215 187Z" fill="#101519" opacity="1"/>
+  <path d="M0 282L104 310L165 340L221 356L279 417L254 444H0Z" fill="#fa3926" opacity="1"/>
+  <path d="M0 288L154 336L115 373L0 334Z" fill="#a52120" opacity="1"/>
+  <path d="M0 333L89 366L124 444H0Z" fill="url(#vc2)" opacity="0.74"/>
+  <path d="M27 444L99 379L179 372L145 416L124 444Z" fill="#a52120" opacity="1"/>
+  </g>
+  <g id="touch">
+  <path d="M214 444L324 401L404 322L467 302L495 276L482 253L451 260L484 239L514 255L506 290L442 339L341 444Z" fill="#101519" opacity="0.64"/>
+  <path d="M136 429L269 391L375 316L403 284L430 271L474 232Q485 223 490 233Q493 240 471 258L451 277L472 269L482 269Q493 270 489 284L482 288Q491 296 480 302L462 308Q476 314 459 324L417 339L393 344L306 444H165Z" fill="#f4f0e5" opacity="1"/>
+  <path d="M313 444L392 339L419 332L465 312L459 324L417 339L393 344L306 444Z" fill="#87959d" opacity="1"/>
+  <path d="M204 444L312 393L375 316L387 306L373 353L302 444Z" fill="#c5cfd0" opacity="1"/>
+  <path d="M226 444L344 362L312 425L292 444Z" fill="url(#vc2)" opacity="0.5"/>
+  <path d="M461 307L441 316M481 288L449 298M452 278L434 289M417 283L426 297" fill="none" stroke="#344148" stroke-width="2" opacity="1"/>
+  <path d="M115 356L191 353L293 376L265 444H104Z" fill="#fa3926" opacity="1"/>
+  <path d="M244 365L291 373L271 444H214Z" fill="#b3231c" opacity="1"/>
+  <path d="M236 365L214 444M247 368L225 444" fill="none" stroke="#f4f0e5" stroke-width="2" opacity="1"/>
+  </g>
+  <path d="M229 184L487 236" fill="none" stroke="#101519" stroke-width="2" opacity="0.7" stroke-dasharray="4 4"/>
+  <circle cx="487" cy="236" r="14" fill="none" stroke="#f4f0e5" stroke-width="2" opacity="1"/>
+  <circle cx="487" cy="236" r="20" fill="none" stroke="#101519" stroke-width="1" opacity="1"/>
+  <circle cx="487" cy="236" r="5" fill="#101519"/>
+  <rect width="800" height="444" fill="url(#press)" opacity=".54"/>
+</svg>
