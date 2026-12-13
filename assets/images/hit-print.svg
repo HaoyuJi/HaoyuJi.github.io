@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 140"><defs><pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M0 2h4M2 0v4" stroke="#e9e4d0" stroke-opacity=".28"/></pattern></defs><path fill="url(#grid)" d="M0 0h460v140H0z"/>
+<g transform="translate(250,70) rotate(-25)"><path d="M-250 0H280M0-120V120" stroke="#e2cfbe" stroke-dasharray="3 6"/><circle r="73" fill="#ff4027"/><circle r="42" fill="#101113"/><g fill="none" stroke-width="1.1">
+<ellipse cx="-50" rx="119" ry="22" transform="rotate(-28)" stroke="#ffdfc3"/>
+<ellipse cx="-47" rx="119" ry="23" transform="rotate(-26)" stroke="#ffdfc3"/>
+<ellipse cx="-44" rx="119" ry="24" transform="rotate(-24)" stroke="#ffdfc3"/>
+<ellipse cx="-41" rx="119" ry="25" transform="rotate(-22)" stroke="#ffdfc3"/>
+<ellipse cx="-38" rx="119" ry="26" transform="rotate(-20)" stroke="#ffdfc3"/>
+<ellipse cx="-35" rx="119" ry="27" transform="rotate(-18)" stroke="#ffdfc3"/>
+<ellipse cx="-32" rx="119" ry="28" transform="rotate(-16)" stroke="#ffdfc3"/>
+<ellipse cx="-29" rx="119" ry="29" transform="rotate(-14)" stroke="#ffdfc3"/>
+<ellipse cx="-26" rx="119" ry="30" transform="rotate(-12)" stroke="#ffdfc3"/>
+<ellipse cx="-23" rx="119" ry="31" transform="rotate(-10)" stroke="#ffdfc3"/>
+<ellipse cx="-20" rx="119" ry="32" transform="rotate(-8)" stroke="#ffdfc3"/>
+<ellipse cx="-17" rx="119" ry="33" transform="rotate(-6)" stroke="#ffdfc3"/>
+<ellipse cx="-14" rx="119" ry="34" transform="rotate(-4)" stroke="#ffdfc3"/>
+<ellipse cx="-11" rx="119" ry="35" transform="rotate(-2)" stroke="#ffdfc3"/>
+<ellipse cx="-8" rx="119" ry="36" transform="rotate(0)" stroke="#ff543c"/>
+<ellipse cx="-5" rx="119" ry="37" transform="rotate(2)" stroke="#ff543c"/>
+<ellipse cx="-2" rx="119" ry="38" transform="rotate(4)" stroke="#ff543c"/>
+<ellipse cx="1" rx="119" ry="39" transform="rotate(6)" stroke="#ff543c"/>
+<ellipse cx="4" rx="119" ry="40" transform="rotate(8)" stroke="#ff543c"/>
+<ellipse cx="7" rx="119" ry="41" transform="rotate(10)" stroke="#ff543c"/>
+<ellipse cx="10" rx="119" ry="42" transform="rotate(12)" stroke="#ff543c"/>
+<ellipse cx="13" rx="119" ry="43" transform="rotate(14)" stroke="#ff543c"/>
+<ellipse cx="16" rx="119" ry="44" transform="rotate(16)" stroke="#ff543c"/>
+<ellipse cx="19" rx="119" ry="45" transform="rotate(18)" stroke="#ff543c"/>
+<ellipse cx="22" rx="119" ry="46" transform="rotate(20)" stroke="#ff543c"/>
+<ellipse cx="25" rx="119" ry="47" transform="rotate(22)" stroke="#ff543c"/>
+<ellipse cx="28" rx="119" ry="48" transform="rotate(24)" stroke="#ff543c"/>
+<ellipse cx="31" rx="119" ry="49" transform="rotate(26)" stroke="#ff543c"/>
+<ellipse cx="34" rx="119" ry="50" transform="rotate(28)" stroke="#ff543c"/>
+<ellipse cx="37" rx="119" ry="51" transform="rotate(30)" stroke="#ff543c"/>
+<ellipse cx="40" rx="119" ry="52" transform="rotate(32)" stroke="#ff543c"/>
+<ellipse cx="43" rx="119" ry="53" transform="rotate(34)" stroke="#ff543c"/>
+<ellipse cx="46" rx="119" ry="54" transform="rotate(36)" stroke="#ff543c"/>
+<ellipse cx="49" rx="119" ry="55" transform="rotate(38)" stroke="#ff543c"/>
+</g><circle r="7" fill="#fffcdf"/><circle r="4" cx="-152" fill="#ff4027"/><circle r="4" cx="159" fill="#fffcdf"/></g></svg>

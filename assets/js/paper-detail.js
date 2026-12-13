@@ -42,17 +42,38 @@
     stage.scrollTop = y * stage.scrollHeight - stage.clientHeight / 2;
   }
 
-  for (const link of paper.querySelectorAll('.figure-trigger')) {
+  const links = [...paper.querySelectorAll('.figure-trigger')];
+  const swap = dialog.querySelector('.figure-switch');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  let current = 0;
+  function displayFigure(index) {
+    const link = links[index];
+    current = index;
+    image.src = original.href = link.href;
+    caption.textContent = link.querySelector('img').alt;
+    swap.textContent = index ? swap.dataset.cover : swap.dataset.method;
+    if (!dialog.open) dialog.showModal();
+    scaleFigure(false);
+    if (motion.matches) image.animate([{opacity:.35,transform:'scale(.985)'},{opacity:1,transform:'none'}],
+      {duration:220,easing:'ease-out'});
+  }
+  if (links.length === 2) {
+    swap.hidden = false;
+    swap.addEventListener('click',()=>displayFigure(1-current));
+    dialog.addEventListener('keydown',e=>{
+      if (e.altKey || e.metaKey || e.ctrlKey || e.repeat || stage.classList.contains('zoomed')) return;
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      displayFigure(1-current);
+    });
+  }
+  links.forEach((link,index) => {
     link.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      image.src = link.href;
-      original.href = link.href;
-      caption.textContent = link.querySelector('img').alt;
-      dialog.showModal();
-      scaleFigure(false);
+      displayFigure(index);
     });
-  }
+  });
   image.addEventListener('click', event => {
     const rect = image.getBoundingClientRect();
     scaleFigure(!stage.classList.contains('zoomed'),

@@ -25,7 +25,7 @@ export function detail(p, lang, file, helpers) {
   function resourceLinks() {
     const sources = new Map();
     const labels = {
-      Code: t('代码', 'Code'), Video: t('视频', 'Video'), Program: t('会议日程', 'Conference program'),
+      Poster: t('海报', 'Poster'), Event: t('会议页面', 'Conference page'), Code: t('代码', 'Code'), Video: t('视频', 'Video'), Program: t('会议日程', 'Conference program'),
       Supplement: t('补充材料', 'Supplement'), 'Google Scholar': t('按题名检索', 'Search by title')
     };
     const symbols = { Code: 'code', PDF: 'file', Supplement: 'folder', Video: 'focus', Program: 'book' };
@@ -34,9 +34,13 @@ export function detail(p, lang, file, helpers) {
     for (const { url, label } of p.links || []) {
       if (url && !sources.has(url)) sources.set(url, [labels[label] || label, symbols[label] || 'link']);
     }
-    return [...sources].map(([url, [label, symbol]], index) =>
-      ext(url, label, index === 0 ? 'button primary' : 'button', symbol)
-    ).join('');
+    const buttons = [...sources].map(([url, [label, symbol]], index) =>
+      ext(asset(url), label, index === 0 ? 'button primary' : 'button', symbol)
+    );
+    const manuscript = (p.links || []).find(l=>l.label==='PDF' && l.url.startsWith('assets/papers/'));
+    if (manuscript) buttons.splice(1,0,
+      `<a class="button" href="${asset(manuscript.url)}" download>${icon('file')}${t('下载作者稿','Download manuscript')}</a>`);
+    return buttons.join('');
   }
 
   function figure(data, original = false) {
@@ -49,8 +53,8 @@ export function detail(p, lang, file, helpers) {
         ${original ? '' : helpers.traces[p.id] || ''}
         <span class="figure-expand">${icon('focus')}</span>
       </a>
-      <figcaption><span id="${description}">${caption}</span> ${data.sourceUrl ? ext(data.sourceUrl, t('图片来源', 'Figure source')) : ''}
-        ${!original && fig.sourceFigure ? `<a class="method-link" href="#framework">${t('查看方法框架', 'View method diagram')}${arrow}</a>` : ''}
+      <figcaption><span id="${description}">${caption}</span> ${data.sourceUrl ? ext(asset(data.sourceUrl), data.schematic ? t('依据论文','Based on this paper') : t('图片来源', 'Figure source')) : ''}
+        ${!original && fig.sourceFigure ? `<a class="method-link" href="#framework">${fig.sourceFigure.schematic ? t('查看方法示意图','View schematic') : t('查看方法框架', 'View method diagram')}${arrow}</a>` : ''}
       </figcaption>
     </figure>`;
   }
@@ -97,7 +101,7 @@ export function detail(p, lang, file, helpers) {
         <h2>${t('研究简介', 'Research overview')}</h2>
         <p>${html(localized(p, lang, 'abstract'))}</p>
       </section>
-      ${fig.sourceFigure ? `<section id="framework" class="framework"><h2>${t('方法框架', 'Method overview')}</h2>
+      ${fig.sourceFigure ? `<section id="framework" class="framework"><h2>${fig.sourceFigure.schematic ? t('方法示意图','Method schematic') : t('方法框架', 'Method overview')}</h2>
         ${figure(fig.sourceFigure, true)}
       </section>` : ''}
       <section id="citation" class="citation">
@@ -122,8 +126,9 @@ export function detail(p, lang, file, helpers) {
       <div class="figure-view">
         <div class="figure-stage"><img alt=""></div>
         <div class="figure-controls">
-          <p id="figure-caption"></p>
-          <a class="figure-original" target="_blank" rel="noopener">${t('打开原图', 'Open original')}</a>
+          <p id="figure-caption" aria-live="polite"></p>
+          <button class="figure-switch" type="button" data-cover="${t('封面','Cover')}" data-method="${t('方法图','Method')}" hidden></button>
+          <a class="figure-original" target="_blank" rel="noopener">${t('原图', 'Full size')}</a>
           <button class="figure-zoom" type="button" aria-pressed="false" data-fit="${t('适应窗口', 'Fit image')}" data-zoom="${t('放大', 'Zoom in')}">${t('放大', 'Zoom in')}</button>
           <button class="figure-close" type="button" autofocus>${t('关闭', 'Close')}</button>
         </div>

@@ -266,9 +266,9 @@ html:has(.figure-dialog[open]) { overflow: hidden; }
   .paper-detail .paper-meta { gap: 6px 10px; }
   .paper-detail .role { padding-left: 0; border: none; }
   .paper-neighbor { gap: 12px; }
-  .figure-controls { flex-wrap: wrap; gap: 8px; }
+  .figure-controls { flex-wrap: wrap; gap: 6px; }
   .figure-controls p { flex-basis: 100%; font-size: .84rem; }
-  .figure-controls :is(a,button) { padding-inline: 10px; }
+  .figure-controls :is(a,button) { flex:auto; padding:9px 5px; text-align:center; font-size:.8rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes paper-enter {

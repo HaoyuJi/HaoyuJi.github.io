@@ -35,6 +35,7 @@ export function searchMetadata({lang, url, twin, siteURL, profile, paper, image,
     '@type':'WebSite','@id':siteURL+'#website',name:siteName,alternateName:['Haoyu Ji','吉昊宇'],
     url:siteURL,inLanguage:['zh-CN','en'],publisher:{'@id':person['@id']}
   };
+  const pdf = paper?.links?.find(link => link.label === 'PDF')?.url;
   const entity = !paper ? person : {
     '@type':'ScholarlyArticle','@id':siteURL+'papers/'+paper.id+'/#article',
     name:paper.title,headline:paper.title,description,image, inLanguage:'en',
@@ -44,6 +45,7 @@ export function searchMetadata({lang, url, twin, siteURL, profile, paper, image,
     ...(paper.status !== 'accepted' && {datePublished:String(paper.year)}),
     ...(paper.pages && {pagination:paper.pages}),
     ...(paper.doi && {identifier:{'@type':'PropertyValue',propertyID:'DOI',value:paper.doi}}),
+    ...(pdf && {encoding:{'@type':'MediaObject',encodingFormat:'application/pdf',contentUrl:new URL(pdf,siteURL).href}}),
     ...(paper.url && {url:paper.url})
   };
   const page = {

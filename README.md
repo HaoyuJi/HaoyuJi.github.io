@@ -41,6 +41,8 @@ npm run dev
 
 修改 `scripts/art/` 中的插图后运行 `node scripts/render-covers.mjs`，再运行 `npm run build`。请连同 `assets/images/research/` 下生成的 SVG 一起提交。有原始框架图的论文可以在画廊中切换查看。添加框架图时，填写原始像素宽高以预留版面。构建阶段通过 `scripts/optimize-figures.mjs` 精简发布目录下的 SVG，源图保留原样。
 
+论文详情和列表共用 `sourceFigure`。论文原图填写图号和来源地址，本站绘制的方法示意图需要标记 `schematic: true` 并链接到对应论文。列表中的原图筛选会自动排除示意图。获准公开的作者稿放在 `assets/papers/` 中，在论文的 `links` 中使用以 `assets/papers/` 开头的路径，构建时会自动生成两种语言下的相对链接。
+
 ## 首屏与检索
 
 背景使用两层独立移动的渐变波纹，页脚的「暂停背景动效」只控制波纹。浏览器在本地保留选择，中英文页面共用。开启系统的「减少动态效果」后，背景保持静止。

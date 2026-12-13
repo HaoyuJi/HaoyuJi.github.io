@@ -85,13 +85,14 @@
       caption.textContent = card.querySelector('h3').textContent;
       button.append(thumb, serial, meta, caption);
       button.addEventListener('click',() => {
-        if (board()) {
+        const fromBoard = board();
+        if (fromBoard) {
           strip.scrollTop=0;
           dialog.classList.remove('show-board');
           gridButton.focus({preventScroll:true});
           index = i;
         }
-        show(i);
+        show(i,!fromBoard && useDiagram(i));
       });
       strip.append(button);
       return button;
@@ -110,6 +111,7 @@
       captionBar.querySelector('span').textContent = caption;
       const links = captionBar.querySelectorAll('a');
       links[0].href = credit;
+      links[0].textContent = card.hasAttribute('data-schematic') ? t('依据论文','Paper') : t('图片来源','Source');
       links[1].href = card.dataset.framework;
     }
     panel.querySelector('.signal-trace')?.remove();
@@ -121,7 +123,9 @@
       [...card.querySelectorAll('.paper-meta span')].map(n=>n.textContent).join('   ·   ');
     panel.querySelector('h3').textContent = title;
     panel.querySelector('.gallery-summary').textContent = card.querySelector('.card-summary').textContent;
-    panel.querySelector('.gallery-actions').replaceChildren(card.querySelector('.card-links').cloneNode(true));
+    const actions = card.querySelector('.card-links').cloneNode(true);
+    actions.querySelector('.method-peek')?.remove();
+    panel.querySelector('.gallery-actions').replaceChildren(actions);
     panel.scrollTop = 0;
   }
 
@@ -138,7 +142,7 @@
     neighbor.classList.remove('gallery-stage','dragging');
     neighbor.inert = true;
     neighbor.setAttribute('aria-hidden','true');
-    if (direction) paint(neighbor,wrap(index+direction),false);
+    if (direction) paint(neighbor,wrap(index+direction),useDiagram(index+direction));
     viewport.append(neighbor);
     if (!direction) neighbor.scrollTop = stage.scrollTop;
   }
@@ -154,12 +158,14 @@
       if (neighbor === peer) neighbor = null;
     };
   }
-  function show(number, framework = false, dx = 0) {
+  // Keep the reader in diagram mode while navigating between papers.
+  const useDiagram = n => !source.hidden && !!cards[wrap(n)].dataset.framework;
+  function show(number, framework = useDiagram(number), dx = 0) {
     const direction = Math.sign(number-index);
     const animate = motion.matches && dialog.open;
     const distance = direction * viewport.clientWidth;
     const returnToText = dialog.open && !direction && !framework && !source.hidden;
-    if (framework) overviewTop = stage.scrollTop;
+    if (framework) overviewTop = direction || !dialog.open ? 0 : stage.scrollTop;
     gesture = null;
     stage.classList.remove('dragging');
     clearSlide();
@@ -173,7 +179,8 @@
     if (returnToText) stage.scrollTop = overviewTop;
     countLabel.textContent = String(index+1).padStart(2,'0')+' / '+String(cards.length).padStart(2,'0');
     mode.hidden = !cards[index].dataset.framework;
-    mode.textContent = framework ? t('返回简介','Overview') : t('方法框架','Method diagram');
+    mode.textContent = framework ? t('返回简介','Overview') :
+      cards[index].hasAttribute('data-schematic') ? t('示意图','Sketch') : t('框架图','Diagram');
     thumbs.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
     if (thumbs.includes(document.activeElement)) thumbs[index].focus({preventScroll:true});
     if (dialog.open && !board()) centerThumb();
@@ -241,16 +248,28 @@
     } else strip.scrollTop=0;
   }
   open.hidden = false;
-  function launch(sheet = true) {
+  function launch(sheet = true, diagram = false) {
     if (!thumbs) buildStrip();
     if (sheet) openBoard(false);
     else {
       dialog.classList.remove('show-board');
-      show(index);
+      show(index,diagram);
     }
     dialog.showModal();
     if (sheet) { strip.scrollTop=0; strip.scrollLeft=0; }
     else centerThumb();
+  }
+  for (const link of document.querySelectorAll('.paper-card .method-peek')) {
+    const id = link.closest('.paper-card').dataset.paper;
+    const position = cards.findIndex(card => card.dataset.paper === id);
+    if (position < 0) continue;
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click',event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      index = position;
+      launch(false,true);
+    });
   }
   // #covers can be shared in either language. Keep existing search terms
   // and restore the list's original anchor without adding a history entry.
@@ -366,7 +385,7 @@
     const amount = Math.abs(g.dx);
     const flick = amount>24 && e.timeStamp-g.startTime<170;
     if (e.type==='pointerup' && (amount>Math.min(120,g.width*.18) || flick)) {
-      show(index+(g.dx<0 ? 1 : -1),false,g.dx);
+      show(index+(g.dx<0 ? 1 : -1),undefined,g.dx);
     } else if (neighbor && motion.matches) {
       settle(g.dx,g.dx+g.direction*g.width,g.direction*g.width);
     } else clearSlide();

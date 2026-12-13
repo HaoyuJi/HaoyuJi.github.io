@@ -39,6 +39,7 @@ const zh = (lang, cn, en) => lang === 'zh' ? cn : en;
 const localized = (data, lang, key) => data[key + (lang === 'zh' ? 'Zh' : 'En')];
 const rootDir = lang => lang === 'en' ? 'en/' : '';
 function rel(from, to) {
+  if (to.startsWith('https://')) return to;
   const link = path.posix.relative(path.posix.dirname(from), to) || path.posix.basename(to);
   if (to.endsWith('/index.html') || to === 'index.html') return link.replace(/index\.html$/, '') || './';
   return versions.has(to) ? link + '?v=' + versions.get(to) : link;
@@ -189,17 +190,24 @@ function highlights(lang) {
     `<a href="#${id}" data-jump="${id}"><strong>${count}</strong><span>${zh(lang,cn,en)}</span>${icon('upRight')}</a>`).join('')}</div></div>`;
 }
 function education(lang, file) {
-  const entries = profile.education.map((item, index) => {
-    const ranks = item.ranks.map(rank => `<div><dt>${html(rank.label[lang])}</dt><dd>${html(rank.value)}</dd></div>`).join('');
-    const emblem = ['hit-emblem.png','ouc-emblem.png'][index];
+  const entries = profile.education.map(item => {
+    const ranks = item.ranks.map(rank => {
+      const [place, total] = rank.value.split('/');
+      return `<div><dt>${html(rank.label[lang])}</dt><dd><b>${place}</b><span>/</span>${total}</dd></div>`;
+    }).join('');
+    const school = item.code.toLowerCase();
     return `<li class="edu-entry">
-      <img loading="lazy" class="seal" src="${rel(file,'assets/images/'+emblem)}" alt="" width="58" height="58">
+      <a class="edu-poster" href="${item.url[lang]}" target="_blank" rel="noopener noreferrer" aria-label="${html(item.school[lang])} · ${zh(lang,'学校官网','University website')}">
+        <img class="edu-print" loading="lazy" width="460" height="140" src="${rel(file,'assets/images/'+school+'-print.svg')}" alt="">
+        <strong>${item.code}</strong><span class="edu-period">${html(item.period[lang])}</span>${icon('arrow')}
+      </a>
       <div class="edu-copy">
-        <p class="edu-period">${html(item.period[lang])}</p>
-        <h3>${html(item.school[lang])}</h3>
-        <p class="edu-program">${html(item.program[lang])}</p>
-        <dl class="edu-ranks">${ranks}</dl><p class="edu-honors">${html(item.honors[lang])}</p>
-      </div></li>`;
+        <img loading="lazy" class="seal" src="${rel(file,'assets/images/'+school+'-emblem.png')}" alt="" width="58" height="58">
+        <div><h3>${html(item.school[lang])}</h3><p class="edu-program">${html(item.program[lang])}</p></div>
+      </div>
+      <dl class="edu-ranks">${ranks}</dl>
+      <p class="edu-honors">${html(item.honors[lang])}</p>
+    </li>`;
   }).join('');
   return `<section id="education" class="education container"><div class="section-head"><h2>${zh(lang,'教育经历','Education')}</h2></div><ol class="edu-list">${entries}</ol></section>`;
 }
@@ -214,17 +222,30 @@ function statusSuffix(p, lang) {
 }
 function quickLinks(p, lang, file) {
   const links = (p.links || []).filter(link => ['PDF','Code'].includes(link.label));
+  const figure = figures[p.id].sourceFigure;
+  const diagram = figure?.schematic ? zh(lang,'示意图','Sketch') : zh(lang,'框架图','Figure');
+  if (!links.some(l=>l.label==='PDF') && p.url) links.unshift({label:'DOI',url:p.url});
   return `<div class="card-links">
-    <a href="${rel(file,paperPath(lang,p.id))}">${icon('book')}${zh(lang,'论文详情','Paper details')}</a>
-    ${links.map(l => l.label==='Code' ? ext(l.url,zh(lang,'代码','Code'),'','github') : ext(l.url,'PDF','','file')).join('')}
+    <a href="${rel(file,paperPath(lang,p.id))}">${icon('book')}${zh(lang,'详情','Details')}</a>
+    ${figure ? `<a class="method-peek" href="${rel(file,paperPath(lang,p.id))}#framework">${icon('focus')}${diagram}</a>` : ''}
+    ${links.map(l => l.label==='Code' ? ext(l.url,zh(lang,'代码','Code'),'','github') : ext(rel(file,l.url),l.label,'',l.label==='DOI' ? 'link' : 'file')).join('')}
   </div>`;
+}
+const resources = [
+  ['pdf','PDF','PDF'], ['code','代码','Code'], ['video','视频','Video'], ['original','论文原图','Original figures']
+];
+function available(p) {
+  const figure = figures[p.id].sourceFigure;
+  const labels = (p.links || []).map(l => l.label.toLowerCase());
+  return resources.filter(([key]) => key==='original' ? figure && !figure.schematic : labels.includes(key))
+    .map(([key]) => key);
 }
 function paperCard(p, lang, file, featured) {
   const href = rel(file,paperPath(lang,p.id));
   const title = featured ? html(p.title).replace(/^(LaDy|Spectral Scalpel):/, '<em>$1</em>:') : html(p.title);
   const framework = figures[p.id].sourceFigure;
-  const extra = framework ? ` data-framework="${rel(file,framework.image)}" data-caption="${html(localized(framework,lang,'caption'))}" data-credit="${html(framework.sourceUrl)}"` : '';
-  return `<article class="paper-card" data-year="${p.year}" data-role="${p.role}" data-venue="${html(p.venue)}"${extra}>
+  const extra = framework ? ` data-framework="${rel(file,framework.image)}" data-caption="${html(localized(framework,lang,'caption'))}" data-credit="${html(rel(file,framework.sourceUrl))}"${framework.schematic ? ' data-schematic' : ''}` : '';
+  return `<article class="paper-card" data-paper="${p.id}" data-resources="${available(p).join(' ')}" data-year="${p.year}" data-role="${p.role}" data-venue="${html(p.venue)}"${extra}>
     <a class="thumb" href="${href}" aria-label="${html(p.title)}" tabindex="-1"><img src="${rel(file,figures[p.id].image)}" width="800" height="444" loading="lazy" fetchpriority="low" alt="">${traces[p.id] || ''}</a>
     <div class="card-content">
       <div class="paper-meta"><span class="venue">${html(venue(p))}${statusSuffix(p,lang)}</span><span class="role">${html(authorship(p,lang))}</span></div>
@@ -262,6 +283,9 @@ function publications(lang,file) {
         </select>
         <button type="reset">${zh(lang,'重置','Reset')}</button>
       </form>
+      <div class="resource-bar" hidden role="group" aria-label="${zh(lang,'按可用资源筛选','Filter by available resource')}">
+        ${resources.map(([key,cn,en])=>`<button type="button" data-resource="${key}" aria-pressed="false">${zh(lang,cn,en)} <span>${papers.filter(p=>available(p).includes(key)).length}</span></button>`).join('')}
+      </div>
       <p class="filter-status" role="status"></p>
       <div class="paper-list">${pubOrder.map(p => paperCard(p,lang,file,false)).join('')}</div>
     </div>
@@ -293,7 +317,7 @@ ${p ? `<link rel="stylesheet" href="${rel(file,'assets/styles/paper-detail.css')
     <span>${icon('pause')}${zh(lang,'暂停背景动效','Pause background')}</span>
     <span>${icon('play')}${zh(lang,'恢复背景动效','Resume background')}</span>
   </button>
-  <a href="#main">${zh(lang,'回到顶部','Back to top')}</a>
+  <a href="#main">${zh(lang,'回到顶部','Back to top')}${icon('arrow')}</a>
 </div></footer></body></html>`;
 }
 async function save(file, data) {
@@ -302,7 +326,7 @@ async function save(file, data) {
   await writeFile(dest,data);
 }
 await mkdir(path.join(out,'assets/js'),{recursive:true});
-for (const dir of ['styles','images']) await cp(path.join(root,'assets',dir),path.join(out,'assets',dir),{ recursive:true });
+for (const dir of ['styles','images','papers']) await cp(path.join(root,'assets',dir),path.join(out,'assets',dir),{ recursive:true });
 await optimizeFigures(out);
 for (const name of ['site','motion','runner','duet','paper-detail','quick-search','gallery']) {
   const file = 'assets/js/' + name + '.js';
@@ -318,7 +342,8 @@ for (const p of papers) {
     : {[article ? 'journal' : 'booktitle']: p.venue};
   const fields = {title: '{' + p.title + '}', author: p.authors.split(', ').join(' and '),
     ...publicationFields, year: p.year,
-    volume: volume?.[1], number: volume?.[2], pages: p.pages?.replace(/[–—]/g,'--'), doi: p.doi, url: p.url};
+    volume: volume?.[1], number: volume?.[2], pages: p.pages?.replace(/[–—]/g,'--'), doi: p.doi,
+    url: p.url || new URL(p.links.find(l => l.label==='PDF')?.url || paperPath('en',p.id), siteURL).href};
   const lines = Object.entries(fields).filter(([,value])=> value).map(([key,value])=>'  '+key+' = {'+value+'}');
   await save('papers/'+p.id+'/citation.bib','@'+type+'{'+p.id+p.year+',\n'+lines.join(',\n')+'\n}\n');
 }

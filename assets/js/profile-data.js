@@ -189,6 +189,7 @@
     affiliation: bilingual("哈尔滨工业大学（深圳）", "Harbin Institute of Technology, Shenzhen"),
     education: [
       {
+        code: "HIT", url: bilingual("https://www.hitsz.edu.cn/", "https://en.hitsz.edu.cn/"),
         school: bilingual("哈尔滨工业大学（深圳）", "Harbin Institute of Technology, Shenzhen"),
         period: bilingual("2022.09 – 至今", "Sep 2022 – present"),
         program: bilingual("机械工程 · 硕博连读", "Mechanical Engineering · Integrated master’s and doctoral program"),
@@ -200,6 +201,7 @@
           "Selected for the China Association for Science and Technology’s 2025 doctoral training program for young researchers. Received the National Graduate Scholarship and the BYD Scholarship.")
       },
       {
+        code: "OUC", url: bilingual("https://www.ouc.edu.cn/", "https://www.ouc.edu.cn/"),
         school: bilingual("中国海洋大学", "Ocean University of China"),
         period: bilingual("2018.09 – 2022.06", "Sep 2018 – Jun 2022"),
         program: bilingual("机械设计制造及其自动化 · 本科", "Mechanical Design, Manufacturing and Automation · Bachelor’s degree"),

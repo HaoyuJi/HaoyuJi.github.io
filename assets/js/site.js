@@ -210,25 +210,39 @@
   const year = filters.elements.namedItem('year');
   const role = filters.elements.namedItem('role');
   const result = document.querySelector('.filter-status');
+  const resourceBar = document.querySelector('.resource-bar');
+  const resources = [...resourceBar.querySelectorAll('button')];
+  let resource = '';
+  resourceBar.hidden = false;
+  resourceBar.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    resource = resource === button.dataset.resource ? '' : button.dataset.resource;
+    applyFilters();
+    writeState('#all',false);
+  });
   const rows = [...all.querySelectorAll('.paper-card')].map(node => ({
-    node, text: (node.textContent + ' ' + node.dataset.venue).toLowerCase(), year: node.dataset.year, role: node.dataset.role
+    node, resources: node.dataset.resources.split(' '), text: (node.textContent + ' ' + node.dataset.venue).toLowerCase(), year: node.dataset.year, role: node.dataset.role
   }));
   filters.hidden = false;
 
   function applyFilters() {
     const words = search.value.toLowerCase().trim().split(/\s+/);
+    for (const button of resources) {
+      button.setAttribute('aria-pressed',String(button.dataset.resource === resource));
+    }
     let count = 0;
     for (const row of rows) {
       const matchesRole = !role.value || role.value === row.role ||
         (role.value === 'first' && row.role === 'co-first');
-      row.node.hidden = !matchesRole || (year.value && year.value !== row.year) ||
+      row.node.hidden = !matchesRole || (resource && !row.resources.includes(resource)) || (year.value && year.value !== row.year) ||
         !words.every(word => row.text.includes(word));
       if (!row.node.hidden) count++;
     }
     const message = zh ? '找到 ' + count + ' 篇论文' : count + (count === 1 ? ' paper' : ' papers');
     result.textContent = count === rows.length ? '' : message;
     if (!count) result.textContent = zh ? '没有匹配的论文，请更换关键词或重置筛选。' : 'No papers found. Try another search or reset the filters.';
-    filters.querySelector('button').disabled = !search.value && !role.value && !year.value;
+    filters.querySelector('button').disabled = !search.value && !role.value && !year.value && !resource;
   }
   function setView(full) {
     featured.hidden = full;
@@ -349,16 +363,17 @@
     }
     const selectingList = ['#featured','#all','#first'].includes(location.hash);
     if (event && location.hash && !selectingList && event.type === 'hashchange') return;
+    resource = resources.find(button=>button.dataset.resource===params.get('resource'))?.dataset.resource || '';
     search.value = params.get('q') || '';
     year.value = params.get('year') || '';
     role.value = location.hash === '#first' ? 'first' : params.get('role') || '';
     const explicitFull = location.hash === '#first' || location.hash === '#all';
-    const hasFilters = !!(search.value || role.value || year.value);
+    const hasFilters = !!(search.value || role.value || year.value || resource);
     setView(location.hash !== '#featured' && (explicitFull || hasFilters || history.state?.all === true));
   }
   function writeState(hash, push) {
     const url = new URL(location.href);
-    const fields = {q: search.value, year: year.value, role: role.value};
+    const fields = {q: search.value, year: year.value, role: role.value, resource};
     for (const [key,value] of Object.entries(fields)) {
       if (value && hash === '#all') url.searchParams.set(key,value);
       else url.searchParams.delete(key);
@@ -380,6 +395,7 @@
     writeState('#all', false);
   });
   filters.addEventListener('reset', () => {
+    resource = '';
     requestAnimationFrame(() => {
       applyFilters();
       writeState('#all', false);
@@ -398,6 +414,7 @@
       event.preventDefault();
       search.value = '';
       year.value = '';
+      resource = '';
       role.value = hash === '#first' ? 'first' : '';
       writeState(hash, true);
       setView(hash !== '#featured');
