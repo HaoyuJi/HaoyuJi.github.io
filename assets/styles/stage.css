@@ -17,20 +17,19 @@
 /* The vanishing point follows the model, including when it moves beneath
    the name on a narrow display. The stage is one static vector backdrop. */
 .study { position:relative; }
-.study::before {
-  content:""; position:absolute; z-index:-1; pointer-events:none;
+.study .atrium {
+  position:absolute; z-index:-1; pointer-events:none; max-width:none; height:auto;
   width:160%; left:-30%; top:0; margin-top:-30%; aspect-ratio:16/11;
-  background:url("../images/atrium.svg") center/contain no-repeat;
   mask-image:linear-gradient(90deg,transparent 13%,#000 32%,#000 82%,transparent 100%),
     linear-gradient(transparent 0,#000 6%,#000 87%,transparent 100%);
   mask-composite:intersect;
 }
 @media (min-width:921px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  .study::before {
+  .study .atrium {
     translate:calc(var(--pan-x,0%) * .52) calc(var(--pan-y,0%) * .4);
     transition:translate .62s var(--ease);
   }
-  .study:not(:hover)::before { translate:0 0; }
+  .study:not(:hover) .atrium { translate:0 0; }
 }
 .hero::after {
   content:""; position:absolute; inset:0; pointer-events:none; z-index:-1;
@@ -166,16 +165,6 @@
   mask-composite:intersect;
 }
 .stage-art:has(.interaction img:not([hidden])) { mix-blend-mode:normal; }
-.interaction:has(img:not([hidden]))::after { display:none; }
-.interaction::before {
-  content:""; position:absolute; inset:2% 24%; border-radius:50%; aspect-ratio:1;
-  background:repeating-conic-gradient(#b2fff560 0deg .17deg,transparent .19deg 2.5deg);
-  mask-image:radial-gradient(closest-side,transparent 95%,#000 96%,#000 98%,transparent 99%);
-}
-.interaction::after {
-  content:""; position:absolute; inset:5% 25.5%; aspect-ratio:1; border-radius:50%;
-  border:1px solid #93e1e331; box-shadow:inset 0 0 25px #4da5b414;
-}
 @keyframes resolve-figure {
   from { opacity:0; transform:translateY(6px) scale(.98); }
 }
@@ -197,7 +186,7 @@
 }
 @media (prefers-reduced-motion:no-preference) {
   .study:not(.changed) .interaction { animation:resolve-figure .72s var(--ease) backwards; }
-  .study::before { animation:enter-room 1.12s var(--ease) backwards; }
+  .study .atrium { animation:enter-room 1.12s var(--ease) backwards; }
   .identity h1 span { position:relative; animation:set-name .65s var(--ease) backwards; }
   .identity h1 span::after {
     content:""; position:absolute; inset:0; background:var(--signal); pointer-events:none;
@@ -206,15 +195,15 @@
   @keyframes reveal-name { from { transform:scaleX(1); } }
   .fragments { position:absolute; inset:0 0 auto; aspect-ratio:1000/550; z-index:-1; pointer-events:none; }
   .fragments i {
-    position:absolute; width:2.1%; aspect-ratio:1; left:14%; top:11%;
+    position:absolute; width:4.1%; aspect-ratio:1.45; left:10%; top:11%;
     clip-path:polygon(22% 0,100% 12%,83% 100%,13% 79%,0 18%);
     background:conic-gradient(from 65deg at 66% 30%,#ca3b21 0 30%,#131115 30% 61%,#542325 61% 100%);
-    animation:suspend 4.7s -1s ease-in-out infinite alternate paused;
+    animation:suspend 7.4s -1s ease-in-out infinite alternate paused;
   }
-  .fragments i:nth-child(2) { left:25%; top:33%; width:1.2%; animation-delay:-4s; }
-  .fragments i:nth-child(3) { left:81%; top:19%; width:1.6%; animation-duration:3.8s; }
-  .fragments i:nth-child(4) { left:89%; top:43%; width:2.7%; animation-delay:-5s; }
-  .study.playing .fragments i { animation-play-state:running; }
+  .fragments i:nth-child(2) { left:23%; top:30%; width:1.5%; animation-delay:-4s; }
+  .fragments i:nth-child(3) { left:83%; top:19%; width:2.2%; animation-duration:5.8s; }
+  .fragments i:nth-child(4) { left:89%; top:46%; width:3.7%; aspect-ratio:.8; animation-delay:-5s; }
+  body:not(.flow-paused) .study.playing .fragments i { animation-play-state:running; }
   @keyframes suspend {
     from { transform:translate3d(-15%,40%,0) rotate(-33deg); }
     to { transform:translate3d(18%,-85%,0) rotate(32deg); }
@@ -244,7 +233,7 @@
   .identity { grid-row:1; }
   .identity, .intro-text, .profile-links, .email { position:relative; }
   .intro-text { margin-block:21px 15px; }
-  .study::before {
+  .study .atrium {
     mask-image:linear-gradient(transparent 22%,black 42%,black 71%,transparent 86%),
       linear-gradient(90deg,transparent 6%,black 24%,black 76%,transparent 94%);
     mask-composite:intersect;

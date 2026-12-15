@@ -20,7 +20,8 @@ const siteURL = 'https://haoyuji.github.io/';
 // Invalidate only changed styles and scripts, including after a Pages redeploy.
 const versions = new Map();
 for (const asset of ['styles/site.css', 'styles/record.css', 'styles/paper-detail.css', 'js/site.js',
-  'styles/experience.css','js/experience.js','js/atlas.js','js/motion.js', 'js/runner.js', 'js/duet.js', 'styles/gallery.css', 'js/gallery.js', 'styles/stage.css', 'styles/quick-search.css', 'js/quick-search.js', 'js/paper-detail.js', 'images/monogram.svg', 'images/duet.jpg']) {
+  'styles/experience.css','js/experience.js','js/atlas.js','js/motion.js', 'js/runner.js', 'js/duet.js', 'styles/gallery.css', 'js/gallery.js', 'styles/stage.css', 'styles/quick-search.css', 'js/quick-search.js', 'js/paper-detail.js', 'images/monogram.svg', 'images/duet.jpg',
+  'images/atrium.svg','images/hit-print.svg','images/ouc-print.svg']) {
   const file = 'assets/' + asset;
   const contents = await readFile(path.join(root, file));
   versions.set(file, createHash('sha256').update(contents).digest('hex').slice(0, 10));
@@ -79,7 +80,6 @@ function searchData(lang) {
     ...sections.map(([id,cn,en]) => section(id,cn,en,id==='education' ?
       profile.education.map(e => e.school.zh + ' ' + e.school.en).join(' ') : '')),
     section('atlas','研究图谱','Research atlas'),
-    section('lab','动作分割实验','Segmentation lab','Motion lab 互动'),
     ...profile.sections.map(s => section(s.id,s.title.zh,s.title.en)),
     ...pubOrder.map(p => ({
       kind:'paper', title:p.title, meta:venue(p)+' · '+authorship(p,lang),
@@ -99,6 +99,16 @@ function topbar(lang, file, twin, onHome) {
     <a class="language" data-lang-switch href="${rel(file,twin)}" hreflang="${lang === 'zh' ? 'en' : 'zh-CN'}" aria-label="${zh(lang,'Switch to English','切换为中文')}">${icon('globe')}<span>${zh(lang, 'English', '中文')}</span></a>
   </div></header>`;
 }
+function premiere() {
+  return `<div class="premiere-mark" aria-hidden="true">
+    <svg viewBox="0 0 48 48" fill="currentColor">
+      <path d="M2 6h8v36H2z"/>
+      <path d="M9.9 20h10.2v8H9.9zM20 6h8v36h-8z"/>
+      <path d="M38 6h8v24c0 8-5 12-13 12h-2v-8h2c3 0 5-1 5-5z"/>
+      <path fill="#ff4027" d="M30 6h6v7z"/>
+    </svg>
+  </div>`;
+}
 function hero(lang, file) {
   const interests = profile.interests[lang];
   let bio = html(profile.bio[lang]);
@@ -107,15 +117,7 @@ function hero(lang, file) {
   }
   const mailLabel = zh(lang,'复制邮箱地址','Copy email address');
   const playLabel = zh(lang,'播放动作分割示意','Play the segmentation sequence');
-  return `<div class="premiere-mark" aria-hidden="true">
-    <svg viewBox="0 0 48 48" fill="currentColor">
-      <path d="M2 6h8v36H2z"/>
-      <path d="M10 20h10v8H10zM20 6h8v36h-8z"/>
-      <path d="M38 6h8v24c0 8-5 12-13 12h-2v-8h2c3 0 5-1 5-5z"/>
-      <path fill="#ff4027" d="M30 6h6v7z"/>
-    </svg>
-  </div>
-  <section class="hero" id="about">
+  return `<section class="hero" id="about">
     <div class="flow" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div class="intro">
@@ -147,14 +149,9 @@ function hero(lang, file) {
       </div>
       <figure class="hero-figure">
         <div class="study paired at-rest">
+          <img class="atrium" width="1600" height="1100" src="${rel(file,'assets/images/atrium.svg')}" alt="">
           <div class="fragments" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <div class="motion-tools" hidden>
-            <button type="button" class="trail-toggle" aria-pressed="false">${icon('rig')}${zh(lang,'轨迹','Trails')}</button>
-            <button type="button" class="slice-toggle" aria-pressed="false">${icon('gallery')}${zh(lang,'时间切片','Time slices')}</button>
-            <button type="button" class="lab-open" aria-haspopup="dialog">${zh(lang,'分割实验','Motion lab')}${icon('focus')}</button>
-          </div>
           <div class="stage-art">
-            <div class="exposures" aria-hidden="true"></div>
             <div class="interaction">
               <canvas class="duet" width="1000" height="550" role="img" aria-label="${zh(lang,'研究者举起泡泡棒吹出泡泡，儿童伸手触碰。下方色带表示四个动作阶段。','A researcher raises a wand and blows bubbles. A child reaches out to touch them. Four segments on the timeline show the stages.')}"></canvas>
               <img hidden data-src="${rel(file,interactionImage)}" width="1500" height="825" alt="${zh(lang,'研究者和儿童玩泡泡的动作序列','Sequence of a researcher and child playing with bubbles')}">
@@ -192,26 +189,6 @@ function hero(lang, file) {
         </div>
       </figure>
     </div>
-    <dialog class="motion-lab" aria-labelledby="lab-title">
-      <div class="lab-wrap">
-        <header><h2 id="lab-title">${zh(lang,'动作分割实验','Segmentation lab')}</h2>
-          <button class="lab-close" autofocus>${zh(lang,'退出','Exit')} ×</button>
-        </header>
-        <div class="lab-slot"></div>
-        <section class="lab-panel">
-          <p class="lab-intro"></p>
-          <div class="cut-track" aria-hidden="true"></div>
-          <div class="lab-actions">
-            <output class="timecode" aria-live="off"></output>
-            <button class="lab-mark">${zh(lang,'标记边界','Mark cut')}</button>
-            <button class="lab-undo">${zh(lang,'撤销','Undo')}</button>
-            <button class="lab-check">${zh(lang,'对照示范','Compare')}</button>
-            <button class="lab-clear">${zh(lang,'重置','Reset')}</button>
-          </div>
-          <p class="lab-result" role="status"></p>
-        </section>
-      </div>
-    </dialog>
   </section>`;
 }
 function highlights(lang) {
@@ -233,16 +210,17 @@ function education(lang, file) {
     }).join('');
     const school = item.code.toLowerCase();
     return `<li class="edu-entry">
-      <a class="edu-poster" href="${item.url[lang]}" target="_blank" rel="noopener noreferrer" aria-label="${html(item.school[lang])} · ${zh(lang,'学校官网','University website')}">
-        <img class="edu-print" loading="lazy" width="460" height="140" src="${rel(file,'assets/images/'+school+'-print.svg')}" alt="">
-        <strong>${item.code}</strong><span class="edu-period">${html(item.period[lang])}</span>${icon('arrow')}
-      </a>
-      <div class="edu-copy">
-        <img loading="lazy" class="seal" src="${rel(file,'assets/images/'+school+'-emblem.png')}" alt="" width="58" height="58">
-        <div><h3>${html(item.school[lang])}</h3><p class="edu-program">${html(item.program[lang])}</p></div>
+      <div class="edu-date">
+        <span class="edu-period">${html(item.period[lang])}</span>
+        <img class="edu-print" loading="lazy" width="200" height="68" src="${rel(file,'assets/images/'+school+'-print.svg')}" alt="">
       </div>
-      <dl class="edu-ranks">${ranks}</dl>
+      <img loading="lazy" class="seal" src="${rel(file,'assets/images/'+school+'-emblem.png')}" alt="" width="66" height="66">
+      <div class="edu-copy">
+        <h3><a href="${item.url[lang]}" target="_blank" rel="noopener noreferrer">${html(item.school[lang])}${icon('upRight')}</a></h3>
+        <p class="edu-program">${html(item.program[lang])}</p>
+      </div>
       <p class="edu-honors">${html(item.honors[lang])}</p>
+      <dl class="edu-ranks">${ranks}</dl>
     </li>`;
   }).join('');
   return `<section id="education" class="education container"><div class="section-head"><h2>${zh(lang,'教育经历','Education')}</h2></div><ol class="edu-list">${entries}</ol></section>`;
@@ -359,7 +337,7 @@ ${p ? `<link rel="stylesheet" href="${rel(file,'assets/styles/paper-detail.css')
 <link rel="stylesheet" href="${rel(file,'assets/styles/experience.css')}">
 <script defer src="${rel(file,'assets/js/experience.js')}"></script>
 ${p?'':`<script defer src="${rel(file,'assets/js/atlas.js')}"></script>`}
-</head><body${p?'':' class="home"'}><a class="skip" href="#main">${zh(lang,'跳到正文','Skip to content')}</a>${topbar(lang,file,twin,!p)}<main id="main"><div class="flow" aria-hidden="true"><div class="planes"><i></i><i></i><i></i><i></i></div></div>${body}</main>
+</head><body${p?'':' class="home"'}>${p?'':premiere()}<a class="skip" href="#main">${zh(lang,'跳到正文','Skip to content')}</a>${topbar(lang,file,twin,!p)}<main id="main"><div class="flow" aria-hidden="true"><div class="planes"><i></i><i></i><i></i><i></i></div></div>${body}</main>
 <footer><div class="container foot">
   <span>© <a href="${rel(file,homePath(lang))}">${zh(lang,'吉昊宇 · Haoyu Ji 个人主页','Haoyu Ji · Academic Homepage')}</a></span>
   <span>${html(profile.affiliation[lang])}</span>

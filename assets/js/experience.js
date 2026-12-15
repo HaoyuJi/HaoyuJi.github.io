@@ -3,9 +3,9 @@
   const fine=matchMedia('(hover:hover) and (pointer:fine)');
   const mark=document.querySelector('.premiere-mark');
   if(mark) {
-    const remove=()=>mark.remove();
+    const remove=()=>{mark.remove();clearTimeout(fallback);};
+    const fallback=setTimeout(remove,2400);
     mark.addEventListener('animationend',e=>{if(e.animationName==='curtain') remove();});
-    setTimeout(remove,1300);
   }
 
   // Translate the control by only a fraction of the distance to its edge.
@@ -27,7 +27,7 @@
   }
   document.addEventListener('pointermove',e=>{
     if(!fine.matches || !motion.matches || e.pointerType==='touch') return;
-    const next=e.target.closest('.profile-links a,.search-trigger,.lab-open,.gallery-trigger,.resource-links .button,.edu-poster .icon,.figure-controls button');
+    const next=e.target.closest('.profile-links a,.search-trigger,.gallery-trigger,.resource-links .button,.figure-controls button');
     if(next!==magnet) {
       clear();magnet=next;
       magnet?.classList.add('magnet');

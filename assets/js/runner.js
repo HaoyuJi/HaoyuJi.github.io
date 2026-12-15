@@ -118,7 +118,7 @@ window.createMotionModel = function createMotionModel(canvas, paired = false) {
     ctx.lineWidth=.95;ctx.strokeStyle='#ffe5ae';ctx.stroke();
   }
   // Integrate the walk/run speed ramps so the 8.8 s loop closes on a
-  // whole stride. The same phase drives live playback, trails and snapshots.
+  // whole stride. The same phase drives live playback and afterimages.
   function gait(f) {
     const ramp=(a,b)=>Math.min(1,Math.max(0,(f-a)/(b-a)));
     const integral=(a,b)=>f>b ? f-(a+b)/2 : .5*(b-a)*ramp(a,b)**2;
@@ -152,81 +152,70 @@ window.createMotionModel = function createMotionModel(canvas, paired = false) {
     surface(s.elbow,s.hand,'lower',near);
     surface(s.hand,s.fingers,'hand',near);
   }
-  // Evaluate short joint trails at the requested time, rather than keeping
-  // frame history. Scrubbing backwards therefore produces the same geometry.
-  function trails(t,side,alpha,speed) {
-    const hand = [], foot = [], height = base;
-    for (let i=0;i<=9;i++) {
-      const f=t-i*.014, s=pose(f,side,speed);
-      base=457-sample(bob,f)*size;
-      hand.push(project(s.hand));
-      foot.push(project(s.ankle));
-    }
-    base=height;
-    for (const points of [hand,foot]) {
-      ctx.strokeStyle=points===hand?'#ffd595':'#d5eeff';
-      ctx.fillStyle=ctx.strokeStyle;
-      for (let j=1;j<points.length;j++) {
-        ctx.globalAlpha=(1-j/10)*alpha;
-        ctx.lineWidth=2.3-j*.18;
-        ctx.beginPath();ctx.moveTo(...points[j-1]);ctx.lineTo(...points[j]);ctx.stroke();
-        ctx.fillRect(points[j][0]-1.4,points[j][1]-1.4,2.8,2.8);
-      }
-    }
-    ctx.globalAlpha=1;
-  }
-  // Blend at a common pose. The scan follows the change of representation,
-  // and the fully hidden geometry is skipped between transitions.
   function layers(mix,mesh,skeleton) {
     if (mix<1) {ctx.globalAlpha=1-mix;mesh();}
     if (mix>0) {ctx.globalAlpha=mix;skeleton();}
     ctx.globalAlpha=1;
   }
   const duet=paired && window.createDuet({ctx,project,surface,marker,layers,add,size});
-  function exposures(progress, full) {
-    const paths=[[],[]];
-    const count=full ? 62 : 4;
-    const wrap=f=>(f+1)%1;
+  function strideAt(progress) {
+    const {phase:t,speed}=gait(progress);
+    const a=pose(t,ca>0?1:-1,speed), b=pose(t,ca>0?-1:1,speed);
+    const support=Math.max(-a.heel[1]+.046,-a.foot[1]+.025,-b.heel[1]+.046,-b.foot[1]+.025);
+    const height=support+speed*Math.max(0,sample(bob,t)-support);
+    base=457-height*size;
+    return {t,a,b};
+  }
+  function limbsAt(f) {
+    if(paired) return duet.armsAt(f);
+    const {a,b}=strideAt(f);
+    return [[a.socket,a.elbow,a.hand,a.fingers],[a.hip,a.knee,a.ankle,a.foot],
+            [b.socket,b.elbow,b.hand,b.fingers],[b.hip,b.knee,b.ankle,b.foot]];
+  }
+  // Project a short window of poses through the same lens. Each strip is
+  // bounded by two consecutive limb silhouettes, with no persistent buffer.
+  function afterimages(progress,mix) {
+    const count=5,step=paired ? .019 : .0028;
+    const previous=limbsAt(progress).map(limb=>limb.map(project));
     ctx.save();
-    for(let i=count;i>=0;i--) {
-      const f=wrap(progress-i*(full ? (paired?.98:.164)/count : paired?.032:.006));
-      let arms;
-      if(paired) arms=duet.traces(f);
-      else {
-        const {phase:t,speed}=gait(f);
-        base=457-sample(bob,t)*size;
-        const s=pose(t,1,speed);
-        arms=[[s.socket,s.elbow,s.hand,s.fingers],[s.hip,s.knee,s.ankle,s.foot]];
-      }
-      arms.forEach((arm,k)=>{
-        const pts=arm.map(project);
-        paths[k].push(pts[paired?3:2]);
-        if(!i || (full && i%6)) return;
-        ctx.strokeStyle=k?'#ff6744':'#e5f6ff';
-        ctx.globalAlpha=(1-i/(count+2))*(full?.54:.32);
-        ctx.lineWidth=full?2.6:3.6;
+    for(let i=1;i<=count;i++) {
+      const limbs=limbsAt((progress-i*step+1)%1);
+      const fade=(1-i/(count+1))**1.45;
+      for(let k=0;k<limbs.length;k++) {
+        const points=limbs[k].map(project),last=previous[k];
+        previous[k]=points;
+        const distance=Math.hypot(points[3][0]-last[3][0],points[3][1]-last[3][1]);
+        if(distance<.9) continue;
+        const alpha=fade*Math.min(1,(distance-.9)/10)*(k>1 ? .42 : 1);
+        const warm=k%2;
+        ctx.fillStyle=ctx.strokeStyle=warm?'#ff9b62':'#99dfff';
+        ctx.globalAlpha=alpha*(paired ? .24 : .14);
         ctx.beginPath();
-        pts.forEach(p=>ctx.lineTo(...p));ctx.stroke();
-        for(const p of pts) { ctx.beginPath();ctx.arc(...p,4,0,tau);ctx.stroke(); }
-      });
-    }
-    paths.forEach((path,k)=>{
-      ctx.strokeStyle=k?'#ff633e':'#e1fcff';
-      ctx.lineWidth=full?3:1.8;
-      ctx.globalAlpha=full?.96:.6;
-      ctx.beginPath();path.forEach(p=>ctx.lineTo(...p));ctx.stroke();
-      if(full) {
-        ctx.lineWidth=1.5;
-        ctx.beginPath();ctx.arc(...path.at(-1),14,0,tau);ctx.stroke();
+        for(const p of points) ctx.lineTo(...p);
+        for(let j=3;j>=0;j--) ctx.lineTo(...last[j]);
+        ctx.closePath();ctx.fill();
+        // Keep the mesh echoes soft and narrow them as the rig emerges.
+        ctx.beginPath();
+        for(const p of points) ctx.lineTo(...p);
+        ctx.globalAlpha=alpha*(paired ? .23 : .14);
+        ctx.lineWidth=(paired?13:10)*(1-.6*mix)*(1-i*.1);
+        ctx.stroke();
+        ctx.strokeStyle=warm?'#ffce9c':'#d4edff';
+        ctx.globalAlpha=alpha*(paired ? .74 : .52);
+        ctx.lineWidth=1.8;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(...last[3]);ctx.lineTo(...points[3]);
+        ctx.lineWidth=3.6*fade;ctx.globalAlpha=alpha*.87;ctx.stroke();
       }
-    });
+    }
     ctx.restore();
   }
-  function draw(progress,angle,mix,echo=0) {
+  function draw(progress,angle,mix,echo=false) {
     ca=cos(angle);sa=sin(angle);
     ctx.clearRect(0,0,width,550);
     base=467;
-    if(echo) exposures(progress,echo===2);
+    if(echo) afterimages(progress,mix);
     if (paired) {
       duet(progress,mix,ca,sa);
     } else {
@@ -249,15 +238,9 @@ window.createMotionModel = function createMotionModel(canvas, paired = false) {
     }
   }
   function runner(progress,mix) {
-    const {phase:t,speed}=gait(progress);
-    const a=pose(t,ca>0?1:-1,speed), b=pose(t,ca>0?-1:1,speed);
-    const support=Math.max(-a.heel[1]+.046,-a.foot[1]+.025,-b.heel[1]+.046,-b.foot[1]+.025);
-    const height=support+speed*Math.max(0,sample(bob,t)-support);
-    base=457-height*size;
+    const {t,a,b}=strideAt(progress);
     const shoulder=swing([0,0,0],.536,180-sample(lean,t));
     const chin=add(shoulder,[.065,.044,0]), crown=add(chin,[.004,.228,0]);
-    trails(t,1,.41+.36*ca,speed);
-    trails(t,-1,.41-.36*ca,speed);
     layers(mix,()=>{
       limb(b,false);
       surface([0,-.045,0],shoulder,'torso',true);

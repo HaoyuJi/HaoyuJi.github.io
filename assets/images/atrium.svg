@@ -30,6 +30,31 @@
     <pattern id="scan" width="18" height="12" patternUnits="userSpaceOnUse">
       <path stroke="#fd5a3b" d="M0 0H18" opacity=".4"/>
     </pattern>
+    <radialGradient id="umbra" cx=".48" cy=".45" r=".56">
+      <stop stop-color="#07090f"/><stop offset=".6" stop-color="#101016"/>
+      <stop offset=".83" stop-color="#1e1013"/><stop offset=".95" stop-color="#591910"/>
+      <stop offset="1" stop-color="#ab2711"/>
+    </radialGradient>
+    <radialGradient id="corona">
+      <stop offset=".55" stop-color="#ff5722"/>
+      <stop offset=".603" stop-color="#ffb460"/><stop offset=".634" stop-color="#ff5813" stop-opacity=".94"/>
+      <stop offset=".72" stop-color="#ff2904" stop-opacity=".61"/><stop offset="1" stop-color="#ff310d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1=".2" y1="0" x2=".6" y2="1">
+      <stop stop-color="#fff2bb"/><stop offset=".26" stop-color="#ffa45c"/>
+      <stop offset=".72" stop-color="#ff4521"/><stop offset="1" stop-color="#ff330e" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#ed2209" stop-opacity="0"/><stop offset=".66" stop-color="#e51e04" stop-opacity=".4"/>
+      <stop offset=".98" stop-color="#ff5230" stop-opacity=".76"/>
+    </linearGradient>
+    <radialGradient id="shade">
+      <stop stop-color="#0b090f" stop-opacity=".9"/><stop offset=".42" stop-color="#0c090e" stop-opacity=".64"/>
+      <stop offset="1" stop-color="#190909" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#ff5325" stop-opacity=".5"/><stop offset=".8" stop-color="#f83216" stop-opacity="0"/>
+    </linearGradient>
     <g id="tower">
       <path d="M0 1H56V470H0Z" fill="#130d10"/>
       <path d="M56 0L102 25V470H56Z" fill="url(#slab)"/>
@@ -63,14 +88,46 @@
   <path d="M47-300H138L379 405H290Z M739-300H813L636 339H564Z" fill="#ff9473" opacity=".17"/>
   <use href="#wall"/><use href="#wall" transform="translate(1000 0) scale(-1 1)"/>
   <path d="M-300-100H1300V430H-300Z" fill="url(#pit)"/>
+  <!-- The eclipse floats in front of the far walls and underneath the suspended roof. -->
+  <g transform="translate(500 115) scale(1.55)">
+    <circle r="292" fill="url(#corona)"/>
+    <circle r="215" stroke="#ffd094" stroke-width="1" stroke-opacity=".6"/>
+    <circle r="204" stroke="#fff1c0" stroke-opacity=".65" stroke-dasharray="1 7" stroke-width="6"/>
+    <circle r="186" stroke="#ffe7a5" stroke-width="1.2" stroke-opacity=".64"/>
+    <circle r="175" fill="url(#umbra)" stroke="url(#rim)" stroke-width="2.5"/>
+    <path d="M-174-5A174 174 0 0 1 44-169" stroke="#fff5c9" stroke-width="2"/>
+    <path d="M-152-83A174 174 0 0 1 86-151" stroke="#ffefb5" stroke-width="9" opacity=".26"/>
+    <path d="M0 116V172" stroke="#ff7442" stroke-width=".7" opacity=".36"/>
+    <ellipse cx="-158" cy="-75" rx="44" ry="9" transform="rotate(-6 -158 -75)" fill="url(#sun)" opacity=".85"/>
+    <path d="M-201-71L-158-75 -109-79 -158-74Z" fill="#ffeec0"/>
+    <path d="M-114-44l1 2-2 1-1-2zM88 42l3 1-1 3-2-1zM-13 71l1-2 2 1v2zM97-112l2 1 1 1h-3zM-53-62h2v2h-2z" fill="#ffd8bb"/>
+  </g>
+  <path d="M76 181H924L842 388H158Z" fill="url(#mist)" opacity=".5"/>
+  <ellipse cx="267" cy="196" rx="133" ry="185" fill="url(#shade)"/>
+  <ellipse cx="727" cy="195" rx="146" ry="188" fill="url(#shade)"/>
   <path d="M-80-300H1080L499 64Z" fill="#ff8762"/>
   <path d="M-75-300H1075L499 57Z" fill="url(#face)"/>
   <path d="M-75-300H1075L499 57Z" fill="url(#concrete)" opacity=".63"/>
   <path d="M-75-300H524L499 57Z" fill="#090a0e"/>
   <path d="M133-179L499 70 819-144" stroke="#ffac70" stroke-width="1"/>
-  <path d="M499 61V428" stroke="#ffc099" stroke-width="1" opacity=".5"/>
+  <path d="M499 61V117" stroke="#ffc099" stroke-width="1" opacity=".34"/>
+  <g stroke="#ffb77f" opacity=".25">
+    <path d="M358 10A211 211 0 1 0 642 10"/>
+    <path d="M287 166A213 213 0 0 0 713 166" stroke-dasharray="1 9" stroke-width="6"/>
+  </g>
+  <path d="M90 182L290 256L245 268 63 203Z M888 171L759 237 786 246 907 196Z" fill="#ed3416" opacity=".35"/>
+  <path d="M57 207L248 268V290L57 235Z M921 187L774 253V273L923 223Z" fill="#0a0b0f"/>
+  <path d="M249 268L290 256V274L249 290Z M774 253L759 237V261L774 273Z" fill="#631409"/>
   <path d="M361-74L444 27 382-14Z M703-75L630 1 639-32Z" fill="#100c10"/>
   <g>
+    <use href="#fragment" transform="translate(117 -23) rotate(21) scale(1.25 .7)"/>
+    <use href="#fragment" transform="translate(52 72) rotate(-13) scale(.4)"/>
+    <use href="#fragment" transform="translate(821 -55) rotate(24) scale(1.24 .74)"/>
+    <use href="#fragment" transform="translate(672 2) rotate(-21) scale(.18)"/>
+    <use href="#fragment" transform="translate(657 -16) rotate(38) scale(.27)"/>
+    <use href="#fragment" transform="translate(688 39) rotate(-7) scale(.09)"/>
+    <use href="#fragment" transform="translate(197 45) rotate(34) scale(.14)"/>
+    <use href="#fragment" transform="translate(239 10) rotate(-14) scale(.17)"/>
     <use href="#fragment" transform="translate(242 45) rotate(-28) scale(.54)"/>
     <use href="#fragment" transform="translate(196 137) rotate(34) scale(.26)"/>
     <use href="#fragment" transform="translate(287 19) rotate(9) scale(.18)"/>
@@ -85,6 +142,9 @@
   </g>
   <path d="M-300 388H1300V800H-300Z" fill="#0e0e11"/>
   <ellipse cx="505" cy="421" rx="514" ry="148" fill="url(#reflection)"/>
+  <path d="M357 388H643L784 624H216Z" fill="url(#glass)" opacity=".41"/>
+  <path d="M438 388H562L596 570H404Z" fill="url(#glass)" opacity=".76"/>
+  <path d="M188 388H812" stroke="#ff6b4a" stroke-width="1.5" opacity=".52"/>
   <path d="M42 389H970V528H42Z" fill="url(#scan)" opacity=".28"/>
   <path d="M128 387H884M231 387L-120 536M306 387L76 536M380 387L240 536M452 387L408 536M550 387L604 536M621 387L765 536M693 387L946 536M781 387L1140 536" stroke="#ff664c" opacity=".17"/>
   <path d="M-300 404L160 393V432L-300 527Z M1300 387L865 394V431L1300 543Z" fill="#0c0d0f"/>

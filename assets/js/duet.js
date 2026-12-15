@@ -172,8 +172,8 @@ window.createDuet = function createDuet({ctx,project,surface,marker,layers,add,s
     ctx.beginPath();ctx.ellipse(...project(tip),7+5*Math.abs(sa),12,0,0,tau);ctx.stroke();
     bubbles(t);
   }
-  // The same wrist targets drive the IK solver and the exposure study.
-  draw.traces=t=>{
+  // Sample the active arms in world space before applying the current camera.
+  draw.armsAt=t=>{
     const {hand,smallHand,lift,reach,tip}=pose(t);
     const parent=trunk(false,t,lift).socket(1);
     const child=trunk(true,t,reach).socket(1);
