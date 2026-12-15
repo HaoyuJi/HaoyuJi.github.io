@@ -17,8 +17,8 @@
   };
   const scenes={
     stride:{
-      labels:zh?['行走','加速','奔跑腾空','单腿支撑','减速']:
-        ['Walking','Accelerating','Flight phase','Single-leg support','Slowing down'],
+      labels:zh?['行走','加速','奔跑','减速','恢复行走']:
+        ['Walk','Accelerate','Run','Slow down','Resume walking'],
       centers:[.088,.244,.485,.738,.901],
       // Boundaries also define the colored segments on the timeline.
       edges:[0,.166,.365,.612,.82,1],
@@ -39,6 +39,154 @@
   let outline=false,blend=0,rigTimer=0,fade;
   let interval=15;
   const smooth=u=>u*u*(3-2*u);
+  const t=(cn,en)=>zh?cn:en;
+  const toolbar=get('.motion-tools'),strip=get('.exposures');
+  const slices=get('.slice-toggle'),trails=get('.trail-toggle');
+  const lab=document.querySelector('.motion-lab'),slot=lab.querySelector('.lab-slot');
+  const dock=study.parentElement;
+  const key=document.createElement('div');key.className='lab-key';
+  lab.querySelector('.lab-intro').after(key);
+  const control=key=>lab.querySelector('.lab-'+key);
+  const clock=lab.querySelector('.timecode');
+  let pinned=false,preview=false,hoverTimer,trace=false;
+  let cuts=[],compared=false,returnPlay=false;
+  const seconds=f=>(scene.duration*f/1000).toFixed(2)+' s';
+  function setSlices(on) {
+    clearTimeout(hoverTimer);
+    if(!model || lab.open) return;
+    preview=on;
+    slices.setAttribute('aria-pressed',String(on));
+    study.classList.toggle('sliced',on);
+    if(on) {
+      // Render real poses once. Pointer exploration only moves the plates.
+      const plates=scene.centers.map((f,i)=>{
+        model.draw(f,angle,i===frame?blend:1);
+        const plate=document.createElement('canvas');
+        plate.width=scene===scenes.stride?360:560;
+        plate.height=scene===scenes.stride?360:308;
+        plate.getContext('2d').drawImage(scene.canvas,0,0,plate.width,plate.height);
+        plate.style.left=(100*(scene.edges[i]+scene.edges[i+1])/2)+'%';
+        return plate;
+      });
+      strip.replaceChildren(...plates);
+      highlight(frame);
+    }
+    draw();sync();
+  }
+  function highlight(i) {
+    [...strip.children].forEach((plate,j)=>plate.classList.toggle('lit',j===i));
+  }
+  function collapse() {
+    pinned=false;
+    clearTimeout(hoverTimer);
+    if(preview) setSlices(false);
+  }
+  slices.addEventListener('click',()=>{
+    pinned=!preview;
+    setSlices(pinned);
+  });
+  trails.addEventListener('click',()=>{
+    collapse();trace=!trace;
+    trails.setAttribute('aria-pressed',String(trace));
+    draw();
+  });
+  track.addEventListener('pointerenter',e=>{
+    if(e.pointerType!=='mouse'||reduce.matches||lab.open||preview||!playing) return;
+    hoverTimer=setTimeout(()=>{if(!drag && !lab.open && playing) setSlices(true);},550);
+  });
+  track.addEventListener('pointerleave',()=>{
+    clearTimeout(hoverTimer);
+    if(!pinned && preview) collapse();
+  });
+  track.addEventListener('pointerover',e=>{
+    if(preview && e.target.matches('.pose')) highlight(poses.indexOf(e.target));
+  });
+  track.addEventListener('focusin',e=>{if(preview) highlight(poses.indexOf(e.target));});
+  study.addEventListener('keydown',e=>{if(e.key==='Escape') collapse();});
+  // A cut belongs to one sequence and one pass. The reference stays hidden
+  // until the reader explicitly asks to compare the sorted timestamps.
+  function renderCuts() {
+    const reference=scene.edges.slice(1,-1);
+    const sorted=cuts.slice().sort((a,b)=>a-b);
+    control('intro').textContent=t(
+      '拖动时间轴或播放，在动作切换时标记 '+reference.length+' 个边界。示范分段仅用于互动体验。',
+      'Play or scrub and mark '+reference.length+' transitions. The reference is illustrative.');
+    control('mark').disabled=compared||cuts.length>=reference.length;
+    control('undo').disabled=!cuts.length;
+    control('check').disabled=compared||cuts.length!==reference.length;
+    control('clear').disabled=!cuts.length;
+    const bars=lab.querySelector('.cut-track');
+    bars.replaceChildren();
+    function tick(f,kind) {
+      const mark=document.createElement('i');
+      mark.className=kind;mark.style.left=f*100+'%';
+      bars.append(mark);
+    }
+    sorted.forEach(f=>tick(f,'mine'));
+    if(compared) reference.forEach(f=>tick(f,'ref'));
+    const result=control('result');
+    key.replaceChildren();
+    if(compared) scene.labels.forEach((label,i)=>{
+      const b=document.createElement('button');
+      b.textContent=label;b.onclick=()=>seek(scene.centers[i]);key.append(b);
+    });
+    result.textContent=t('已标记 ','Marked ')+cuts.length+' / '+reference.length;
+    if(compared) {
+      const error=sorted.reduce((acc,f,i)=>acc+Math.abs(f-reference[i]),0)/reference.length;
+      result.textContent=t('红色为您的标记，白色为示范。平均绝对偏差 ','Your cuts in red, reference in white. Mean absolute difference ')+seconds(error);
+    }
+    sorted.forEach((f,i)=>{
+      const b=document.createElement('button');
+      b.textContent=seconds(f)+(compared?' / '+seconds(reference[i]):'');
+      b.title=t('定位至标记','Seek to cut');
+      b.addEventListener('click',()=>seek(f));result.append(' ',b);
+    });
+    lab.classList.toggle('comparing',compared);
+  }
+  function mark() {
+    if(control('mark').disabled) return;
+    if(progress<=0 || progress>=1 || cuts.some(f=>Math.abs(f-progress)<.005)){
+      renderCuts();
+      control('result').append(t(' 请移至片段内部的另一个时间点。',' Choose a different time inside the sequence.'));
+      return;
+    }
+    cuts.push(progress);renderCuts();
+    if(control('mark').disabled) seek(progress);
+  }
+  function resetCuts() {cuts=[];compared=false;renderCuts();}
+  control('mark').onclick=mark;
+  control('clear').onclick=()=>{resetCuts();seek(0);};
+  control('undo').onclick=()=>{cuts.pop();compared=false;renderCuts();};
+  control('check').onclick=()=>{seek(progress);compared=true;renderCuts();};
+  lab.addEventListener('keydown',e=>{
+    if(e.repeat||e.ctrlKey||e.altKey||e.metaKey) return;
+    if(e.key.toLowerCase()==='m') mark();
+  });
+  get('.lab-open').onclick=()=>{
+    if(lab.open||!model) return;
+    collapse();returnPlay=playing;
+    if(location.hash!=='#lab') {
+      history.replaceState({...history.state,beforeLab:location.hash},'','#lab');
+    }
+    dock.style.height=dock.offsetHeight+'px';
+    lab.showModal();
+    slot.append(study);
+    resetCuts();progress=0;playing=!reduce.matches && !navigator.connection?.saveData;
+    model.resize();draw();sync();
+  };
+  control('close').onclick=()=>lab.close();
+  lab.addEventListener('close',()=>{
+    if(location.hash==='#lab') {
+      const {beforeLab,...state}=history.state||{};
+      history.replaceState(state,'',beforeLab || '#about');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    }
+    dock.append(study);
+    get('.lab-open').focus({preventScroll:true});
+    dock.style.height='';
+    playing=returnPlay&&!reduce.matches;
+    model.resize();draw();sync();
+  });
   function displayRig() {
     const label=outline?(zh?'切换到三维网格':'Show 3D mesh'):(zh?'查看关节骨架':'Show joint skeleton');
     rig.title=label;
@@ -67,14 +215,20 @@
     }
     if(model) {
       const start=performance.now();
-      model.draw(progress,angle,blend);
+      model.draw(progress,angle,blend,trace?2:reduce.matches||interval>30?0:1);
+      if(lab.open) {
+        const value=seconds(progress);
+        if(clock.textContent!==value) clock.textContent=value;
+        lab.style.setProperty('--now',progress*100+'%');
+      }
       // A slower device may drop paints, but never stretches a gesture.
       if(performance.now()-start>10) interval=31;
     }
     head.style.transform='translateX('+100*progress+'%)';
     const percent=Math.round(progress*100);
     const label=scene.labels[frame]+' · '+percent+'%';
-    if(range.getAttribute('aria-valuetext')!==label) range.setAttribute('aria-valuetext',label);
+    if(lab.open && !compared) range.setAttribute('aria-valuetext',seconds(progress));
+    else if(range.getAttribute('aria-valuetext')!==label) range.setAttribute('aria-valuetext',label);
     range.value=Math.round(progress*1000);
     if(run) {
       scanner.style.transform='translateX('+(100*progress-50)+'%)';
@@ -85,8 +239,10 @@
   // changes may animate at a frozen pose without starting playback.
   function update(dt) {
     if(playing) {
-      progress=(progress+dt/scene.duration)%1;
-      if(!reduce.matches && model && !drag) {
+      progress+=dt/scene.duration;
+      if(progress>=1 && lab.open) {progress=1;playing=false;sync();}
+      else progress%=1;
+      if(!lab.open && !reduce.matches && model && !drag) {
         rigTimer+=dt;
         if(rigTimer>=cadence.switchRig) changeRig();
         hold=Math.max(0,hold-dt);
@@ -127,23 +283,24 @@
     queue();
   }
   function queue() {
-    if(raf || (!playing&&!spin&&!fade) || !visible || document.hidden || covered) return;
+    if(preview || raf || (!playing&&!spin&&!fade) || !visible || document.hidden || covered) return;
     raf=requestAnimationFrame(tick);
   }
   function sync() {
     cancelAnimationFrame(raf);
     raf=null;lastTime=null;
-    const state=playing?'pause':progress===1?'replay':'play';
+    const state=playing&&!preview?'pause':progress===1?'replay':'play';
     play.dataset.state=state;
     play.setAttribute('aria-label',states[state]);
     play.title=states[state];
     study.classList.toggle('at-rest',!playing && (progress===0 || progress===1));
-    study.classList.toggle('playing',playing && visible && !document.hidden && !covered);
+    study.classList.toggle('playing',playing && !preview && visible && !document.hidden && !covered);
     if(reduce.matches && (spin||fade)) {update(0);draw();}
     queue();
   }
-  rig.addEventListener('click',()=>{changeRig();sync();});
+  rig.addEventListener('click',()=>{collapse();changeRig();sync();});
   function rotateBy(delta) {
+    collapse();
     spin={from:angle,delta,elapsed:0};
     hold=3500;
     sync();
@@ -161,6 +318,7 @@
   });
   track.addEventListener('pointerdown',e=>{
     dragged=false;
+    clearTimeout(hoverTimer);
     if(!model || e.button!==0 || !e.isPrimary) return;
     spin=null;
     drag={id:e.pointerId,x:e.clientX,start:angle,width:track.clientWidth};
@@ -170,6 +328,7 @@
     if(!drag || drag.id!==e.pointerId) return;
     const dx=e.clientX-drag.x;
     if(Math.abs(dx)<5 && !dragged) return;
+    if(!dragged) collapse();
     dragged=true;
     angle=drag.start+dx*tau/drag.width;
     if(!playing) draw();
@@ -183,7 +342,7 @@
     dragged=false;
   },true);
   function seek(t) {
-    playing=false;progress=t;
+    collapse();playing=false;progress=t;
     spin=null;
     draw();sync();
   }
@@ -191,6 +350,7 @@
     if(model && scene.canvas.clientWidth) {model.resize();draw();}
   });
   function selectScene(name,start=0) {
+    collapse();
     const run=name==='stride';
     if(scene) study.classList.add('changed');
     scene=scenes[name];
@@ -216,6 +376,8 @@
       }
     }
     model=scene.model;
+    toolbar.hidden=!model;
+    if(lab.open) {resetCuts();playing=false;}
     model?.resize();
     if(observer) {observer.disconnect();observer.observe(scene.canvas);}
     rig.hidden=turn.hidden=!model;
@@ -226,7 +388,7 @@
       b.setAttribute('aria-label',label);
       b.style.left=100*scene.edges[i]+'%';
       b.style.width=100*(scene.edges[i+1]-scene.edges[i])+'%';
-      b.addEventListener('click',()=>seek(scene.centers[i]));
+      b.addEventListener('click',()=>{if(!lab.open) seek(scene.centers[i]);});
       return b;
     });
     track.replaceChildren(...poses);
@@ -244,6 +406,8 @@
   });
   range.addEventListener('input',()=>seek(Number(range.value)/1000));
   play.addEventListener('click',()=>{
+    if(preview && playing) {collapse();return;}
+    collapse();
     if(progress>=1) progress=0;
     playing=!playing;
     sync();
@@ -258,7 +422,7 @@
   }
   const dialogs=[...document.querySelectorAll('dialog')];
   const dialogObserver=new MutationObserver(()=>{
-    covered=dialogs.some(d=>d.open);
+    covered=dialogs.some(d=>d!==lab && d.open);
     sync();
   });
   for(const dialog of dialogs) dialogObserver.observe(dialog,{attributes:true,attributeFilter:['open']});
@@ -266,4 +430,10 @@
   displayRig();
   // Start with bubbles in flight, or hold the reach for a static opening.
   selectScene('interaction',playing ? .42 : .59);
+  function followLab() {
+    if(location.hash==='#lab' && !lab.open) get('.lab-open').click();
+    else if(lab.open && location.hash!=='#lab') lab.close();
+  }
+  window.addEventListener('hashchange',followLab);
+  followLab();
 })();

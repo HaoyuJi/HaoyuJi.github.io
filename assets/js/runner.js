@@ -117,9 +117,23 @@ window.createMotionModel = function createMotionModel(canvas, paired = false) {
     ctx.beginPath();ctx.arc(x,y,6.5,0,tau);
     ctx.lineWidth=.95;ctx.strokeStyle='#ffe5ae';ctx.stroke();
   }
-  function pose(t,side) {
+  // Integrate the walk/run speed ramps so the 8.8 s loop closes on a
+  // whole stride. The same phase drives live playback, trails and snapshots.
+  function gait(f) {
+    const ramp=(a,b)=>Math.min(1,Math.max(0,(f-a)/(b-a)));
+    const integral=(a,b)=>f>b ? f-(a+b)/2 : .5*(b-a)*ramp(a,b)**2;
+    const speed=ramp(.166,.365)-ramp(.612,.82);
+    const distance=integral(.166,.365)-integral(.612,.82);
+    return {phase:.861+7*f+3*distance/.4505, speed};
+  }
+  const walkScale=[.54,.48,.5,.52,.42],walkOffset=[0,0,45,0,-8];
+  function pose(t,side,speed) {
     const f=side===1?t:t+.5;
-    const [leg,shin,toe,arm,wrist]=curves.map(c=>sample(c,f));
+    const [leg,shin,toe,arm,wrist]=curves.map((c,i)=>{
+      const run=sample(c,f);
+      const walk=run*walkScale[i]+walkOffset[i];
+      return walk+(run-walk)*speed;
+    });
     const hip=[.037*sin(tau*(f+.29)),0,side*.089];
     const knee=swing(hip,.442,leg);
     const ankle=swing(knee,.438,shin);
@@ -140,10 +154,10 @@ window.createMotionModel = function createMotionModel(canvas, paired = false) {
   }
   // Evaluate short joint trails at the requested time, rather than keeping
   // frame history. Scrubbing backwards therefore produces the same geometry.
-  function trails(t,side,alpha) {
+  function trails(t,side,alpha,speed) {
     const hand = [], foot = [], height = base;
     for (let i=0;i<=9;i++) {
-      const f=t-i*.014, s=pose(f,side);
+      const f=t-i*.014, s=pose(f,side,speed);
       base=457-sample(bob,f)*size;
       hand.push(project(s.hand));
       foot.push(project(s.ankle));
@@ -169,11 +183,51 @@ window.createMotionModel = function createMotionModel(canvas, paired = false) {
     ctx.globalAlpha=1;
   }
   const duet=paired && window.createDuet({ctx,project,surface,marker,layers,add,size});
-  function draw(progress,angle,mix) {
+  function exposures(progress, full) {
+    const paths=[[],[]];
+    const count=full ? 62 : 4;
+    const wrap=f=>(f+1)%1;
+    ctx.save();
+    for(let i=count;i>=0;i--) {
+      const f=wrap(progress-i*(full ? (paired?.98:.164)/count : paired?.032:.006));
+      let arms;
+      if(paired) arms=duet.traces(f);
+      else {
+        const {phase:t,speed}=gait(f);
+        base=457-sample(bob,t)*size;
+        const s=pose(t,1,speed);
+        arms=[[s.socket,s.elbow,s.hand,s.fingers],[s.hip,s.knee,s.ankle,s.foot]];
+      }
+      arms.forEach((arm,k)=>{
+        const pts=arm.map(project);
+        paths[k].push(pts[paired?3:2]);
+        if(!i || (full && i%6)) return;
+        ctx.strokeStyle=k?'#ff6744':'#e5f6ff';
+        ctx.globalAlpha=(1-i/(count+2))*(full?.54:.32);
+        ctx.lineWidth=full?2.6:3.6;
+        ctx.beginPath();
+        pts.forEach(p=>ctx.lineTo(...p));ctx.stroke();
+        for(const p of pts) { ctx.beginPath();ctx.arc(...p,4,0,tau);ctx.stroke(); }
+      });
+    }
+    paths.forEach((path,k)=>{
+      ctx.strokeStyle=k?'#ff633e':'#e1fcff';
+      ctx.lineWidth=full?3:1.8;
+      ctx.globalAlpha=full?.96:.6;
+      ctx.beginPath();path.forEach(p=>ctx.lineTo(...p));ctx.stroke();
+      if(full) {
+        ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.arc(...path.at(-1),14,0,tau);ctx.stroke();
+      }
+    });
+    ctx.restore();
+  }
+  function draw(progress,angle,mix,echo=0) {
     ca=cos(angle);sa=sin(angle);
     ctx.clearRect(0,0,width,550);
+    base=467;
+    if(echo) exposures(progress,echo===2);
     if (paired) {
-      base=467;
       duet(progress,mix,ca,sa);
     } else {
       runner(progress,mix);
@@ -195,14 +249,15 @@ window.createMotionModel = function createMotionModel(canvas, paired = false) {
     }
   }
   function runner(progress,mix) {
-    const t=.861 + progress*6;
-    const a=pose(t,ca>0?1:-1), b=pose(t,ca>0?-1:1);
-    const height=Math.max(sample(bob,t),-a.heel[1]+.046,-a.foot[1]+.025,-b.heel[1]+.046,-b.foot[1]+.025);
+    const {phase:t,speed}=gait(progress);
+    const a=pose(t,ca>0?1:-1,speed), b=pose(t,ca>0?-1:1,speed);
+    const support=Math.max(-a.heel[1]+.046,-a.foot[1]+.025,-b.heel[1]+.046,-b.foot[1]+.025);
+    const height=support+speed*Math.max(0,sample(bob,t)-support);
     base=457-height*size;
     const shoulder=swing([0,0,0],.536,180-sample(lean,t));
     const chin=add(shoulder,[.065,.044,0]), crown=add(chin,[.004,.228,0]);
-    trails(t,1,.41+.36*ca);
-    trails(t,-1,.41-.36*ca);
+    trails(t,1,.41+.36*ca,speed);
+    trails(t,-1,.41-.36*ca,speed);
     layers(mix,()=>{
       limb(b,false);
       surface([0,-.045,0],shoulder,'torso',true);

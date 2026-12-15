@@ -71,8 +71,13 @@
   function shareFigure(transition, otherUrl) {
     if (reduced.matches || !transition || !otherUrl) return;
     const path = new URL(otherUrl).pathname;
+    if (path === new URL(languageHref,location.href).pathname) {
+      document.documentElement.classList.add('translating');
+      transition.finished.finally(()=>document.documentElement.classList.remove('translating'));
+      return;
+    }
     const figures = featured
-      ? [...document.querySelectorAll('.thumb, .record-group[open] .poster')]
+      ? [...document.querySelectorAll('.atlas-cover, .thumb, .record-group[open] .poster')]
         .filter(link=>link.pathname===path)
         .map(link=>link.matches('.poster') ? link.querySelector('img') : link)
       : [document.querySelector('.paper-mast .figure-trigger')];
@@ -244,11 +249,15 @@
     if (!count) result.textContent = zh ? '没有匹配的论文，请更换关键词或重置筛选。' : 'No papers found. Try another search or reset the filters.';
     filters.querySelector('button').disabled = !search.value && !role.value && !year.value && !resource;
   }
+  const atlas = document.getElementById('atlas');
   function setView(full) {
-    featured.hidden = full;
-    all.hidden = !full;
+    const map = location.hash === '#atlas';
+    atlas.hidden = !map;
+    if (map) atlas.dispatchEvent(new Event('showmap'));
+    featured.hidden = full || map;
+    all.hidden = !full || map;
     for (const toggle of toggles) {
-      if (toggle.dataset.view === (full ? 'all' : 'featured')) toggle.setAttribute('aria-current', 'true');
+      if (toggle.dataset.view === (map ? 'atlas' : full ? 'all' : 'featured')) toggle.setAttribute('aria-current', 'true');
       else toggle.removeAttribute('aria-current');
     }
     applyFilters();
@@ -361,7 +370,7 @@
         target.scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
       }
     }
-    const selectingList = ['#featured','#all','#first'].includes(location.hash);
+    const selectingList = ['#featured','#all','#first','#atlas'].includes(location.hash);
     if (event && location.hash && !selectingList && event.type === 'hashchange') return;
     resource = resources.find(button=>button.dataset.resource===params.get('resource'))?.dataset.resource || '';
     search.value = params.get('q') || '';
@@ -373,6 +382,7 @@
   }
   function writeState(hash, push) {
     const url = new URL(location.href);
+    if(hash!=='#atlas') {url.searchParams.delete('node');url.searchParams.delete('layout');}
     const fields = {q: search.value, year: year.value, role: role.value, resource};
     for (const [key,value] of Object.entries(fields)) {
       if (value && hash === '#all') url.searchParams.set(key,value);
@@ -380,7 +390,7 @@
     }
     url.hash = hash;
     if (url.href !== location.href) {
-      history[push ? 'pushState' : 'replaceState']({all:hash !== '#featured'},'',url);
+      history[push ? 'pushState' : 'replaceState']({all:hash === '#all' || hash === '#first'},'',url);
     }
     syncLanguageLink();
   }

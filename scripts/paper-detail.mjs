@@ -69,7 +69,7 @@ export function detail(p, lang, file, helpers) {
     </a>`;
   }
 
-  return `<article class="paper-detail">
+  return `<article class="paper-detail" data-paper="${p.id}">
     <header class="paper-mast">
       <div class="flow" aria-hidden="true"></div>
       <nav class="container paper-browse" aria-label="${t('浏览论文', 'Browse publications')}">

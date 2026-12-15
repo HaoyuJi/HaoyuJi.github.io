@@ -63,12 +63,18 @@ window.createDuet = function createDuet({ctx,project,surface,marker,layers,add,s
     const v=dir*Math.sqrt(Math.max(0,(.303*s)**2-(u*d)**2))/n;
     return add(a,[dx*u+dy*v,dy*u-dx*v,dz*u]);
   }
+  function trunk(child,t,reach) {
+    const s=child?.78:1,dir=child?-1:1;
+    const hip=child?[.77,.409,0]:[-.8,.503,0];
+    const lean=.09+.095*reach+.009*sin(t*tau);
+    const back=add(hip,[lean*s*dir,(.535-.17*lean)*s,0]);
+    const socket=k=>add(back,[-.014*s*dir,-.055*s,k*.164*s]);
+    return {s,dir,hip,back,socket};
+  }
   function person(child,t,reach,hand,blend,ca) {
-    const s=child ? .78 : 1, dir=child ? -1 : 1;
-    const x=child ? .77 : -.8, y=child ? .409 : .503;
+    const {s,dir,hip,back,socket:shoulder}=trunk(child,t,reach);
+    const [x,y]=hip;
     const offset=(a,b,c=0)=>[a*s*dir,b*s,c*s];
-    const hip=[x,y,0], leaning=.09+.095*reach+.009*sin(t*tau);
-    const back=add(hip,offset(leaning,.535-.17*leaning));
     const chin=add(back,offset(.06,.055));
     const crown=add(chin,offset(.008,.24+(child ? .028 : 0)));
     const skull=add(chin,offset(.006,.118)), nose=add(skull,offset(.099,-.024));
@@ -79,7 +85,7 @@ window.createDuet = function createDuet({ctx,project,surface,marker,layers,add,s
       const knee=add(thigh,offset(.416,-.022,k*.03));
       const ankle=add(knee,offset(-.064+k*.058,-.405));
       const toe=add(ankle,offset(.18,-.036));
-      const socket=add(back,offset(-.014,-.055,k*.164));
+      const socket=shoulder(k);
       const wrist=active?hand:add(hip,offset(.50,.23,-.145));
       const fingers=add(wrist,active&&!child ? [.035,.012,0] :
         offset(.104,active ? .045*reach-.01 : -.023));
@@ -144,13 +150,17 @@ window.createDuet = function createDuet({ctx,project,surface,marker,layers,add,s
       }
     }
   }
-  return (t,blend,ca,sa)=>{
+  function pose(t) {
     const lift=ramp(t,.024,.255)-ramp(t,.725,.973);
     const reach=ramp(t,.377,.603)-ramp(t,.654,.888);
     const hand=[-.327-.092*lift,.853+.191*lift,.088-.028*lift];
     const a=2.92-2.56*lift;
     const tip=add(hand,[.14*sin(a),.14*cos(a),0]);
     const smallHand=[.46-.155*reach,.633+.424*reach,.117];
+    return {hand,smallHand,lift,reach,tip};
+  }
+  function draw(t,blend,ca,sa) {
+    const {hand,smallHand,lift,reach,tip}=pose(t);
     floor(Math.atan2(sa,ca));
     function adult(){person(false,t,lift,hand,blend,ca);}
     function child(){person(true,t,reach,smallHand,blend,ca);}
@@ -161,5 +171,14 @@ window.createDuet = function createDuet({ctx,project,surface,marker,layers,add,s
     ctx.strokeStyle='#ffe5a2';ctx.lineWidth=2.3;
     ctx.beginPath();ctx.ellipse(...project(tip),7+5*Math.abs(sa),12,0,0,tau);ctx.stroke();
     bubbles(t);
+  }
+  // The same wrist targets drive the IK solver and the exposure study.
+  draw.traces=t=>{
+    const {hand,smallHand,lift,reach,tip}=pose(t);
+    const parent=trunk(false,t,lift).socket(1);
+    const child=trunk(true,t,reach).socket(1);
+    return [[parent,elbow(parent,hand,1,1),hand,tip],
+      [child,elbow(child,smallHand,.78,-1),smallHand,add(smallHand,[-.081,.78*(.045*reach-.01),0])]];
   };
+  return draw;
 };

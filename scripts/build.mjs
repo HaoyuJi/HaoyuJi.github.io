@@ -20,7 +20,7 @@ const siteURL = 'https://haoyuji.github.io/';
 // Invalidate only changed styles and scripts, including after a Pages redeploy.
 const versions = new Map();
 for (const asset of ['styles/site.css', 'styles/record.css', 'styles/paper-detail.css', 'js/site.js',
-  'js/motion.js', 'js/runner.js', 'js/duet.js', 'styles/gallery.css', 'js/gallery.js', 'styles/stage.css', 'styles/quick-search.css', 'js/quick-search.js', 'js/paper-detail.js', 'images/monogram.svg', 'images/duet.jpg']) {
+  'styles/experience.css','js/experience.js','js/atlas.js','js/motion.js', 'js/runner.js', 'js/duet.js', 'styles/gallery.css', 'js/gallery.js', 'styles/stage.css', 'styles/quick-search.css', 'js/quick-search.js', 'js/paper-detail.js', 'images/monogram.svg', 'images/duet.jpg']) {
   const file = 'assets/' + asset;
   const contents = await readFile(path.join(root, file));
   versions.set(file, createHash('sha256').update(contents).digest('hex').slice(0, 10));
@@ -78,6 +78,8 @@ function searchData(lang) {
   return [
     ...sections.map(([id,cn,en]) => section(id,cn,en,id==='education' ?
       profile.education.map(e => e.school.zh + ' ' + e.school.en).join(' ') : '')),
+    section('atlas','研究图谱','Research atlas'),
+    section('lab','动作分割实验','Segmentation lab','Motion lab 互动'),
     ...profile.sections.map(s => section(s.id,s.title.zh,s.title.en)),
     ...pubOrder.map(p => ({
       kind:'paper', title:p.title, meta:venue(p)+' · '+authorship(p,lang),
@@ -105,7 +107,15 @@ function hero(lang, file) {
   }
   const mailLabel = zh(lang,'复制邮箱地址','Copy email address');
   const playLabel = zh(lang,'播放动作分割示意','Play the segmentation sequence');
-  return `<section class="hero" id="about">
+  return `<div class="premiere-mark" aria-hidden="true">
+    <svg viewBox="0 0 48 48" fill="currentColor">
+      <path d="M2 6h8v36H2z"/>
+      <path d="M10 20h10v8H10zM20 6h8v36h-8z"/>
+      <path d="M38 6h8v24c0 8-5 12-13 12h-2v-8h2c3 0 5-1 5-5z"/>
+      <path fill="#ff4027" d="M30 6h6v7z"/>
+    </svg>
+  </div>
+  <section class="hero" id="about">
     <div class="flow" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div class="intro">
@@ -138,7 +148,13 @@ function hero(lang, file) {
       <figure class="hero-figure">
         <div class="study paired at-rest">
           <div class="fragments" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="motion-tools" hidden>
+            <button type="button" class="trail-toggle" aria-pressed="false">${icon('rig')}${zh(lang,'轨迹','Trails')}</button>
+            <button type="button" class="slice-toggle" aria-pressed="false">${icon('gallery')}${zh(lang,'时间切片','Time slices')}</button>
+            <button type="button" class="lab-open" aria-haspopup="dialog">${zh(lang,'分割实验','Motion lab')}${icon('focus')}</button>
+          </div>
           <div class="stage-art">
+            <div class="exposures" aria-hidden="true"></div>
             <div class="interaction">
               <canvas class="duet" width="1000" height="550" role="img" aria-label="${zh(lang,'研究者举起泡泡棒吹出泡泡，儿童伸手触碰。下方色带表示四个动作阶段。','A researcher raises a wand and blows bubbles. A child reaches out to touch them. Four segments on the timeline show the stages.')}"></canvas>
               <img hidden data-src="${rel(file,interactionImage)}" width="1500" height="825" alt="${zh(lang,'研究者和儿童玩泡泡的动作序列','Sequence of a researcher and child playing with bubbles')}">
@@ -176,6 +192,26 @@ function hero(lang, file) {
         </div>
       </figure>
     </div>
+    <dialog class="motion-lab" aria-labelledby="lab-title">
+      <div class="lab-wrap">
+        <header><h2 id="lab-title">${zh(lang,'动作分割实验','Segmentation lab')}</h2>
+          <button class="lab-close" autofocus>${zh(lang,'退出','Exit')} ×</button>
+        </header>
+        <div class="lab-slot"></div>
+        <section class="lab-panel">
+          <p class="lab-intro"></p>
+          <div class="cut-track" aria-hidden="true"></div>
+          <div class="lab-actions">
+            <output class="timecode" aria-live="off"></output>
+            <button class="lab-mark">${zh(lang,'标记边界','Mark cut')}</button>
+            <button class="lab-undo">${zh(lang,'撤销','Undo')}</button>
+            <button class="lab-check">${zh(lang,'对照示范','Compare')}</button>
+            <button class="lab-clear">${zh(lang,'重置','Reset')}</button>
+          </div>
+          <p class="lab-result" role="status"></p>
+        </section>
+      </div>
+    </dialog>
   </section>`;
 }
 function highlights(lang) {
@@ -267,10 +303,12 @@ function publications(lang,file) {
       <button type="button" id="covers" class="gallery-trigger" hidden aria-haspopup="dialog" aria-label="${zh(lang,'浏览所有论文封面','Browse all publication covers')}">${icon('gallery')}<span>${zh(lang,'封面墙','Covers')}</span></button>
       <div class="segmented" aria-label="${zh(lang,'论文列表','Publication list')}">
         <a data-view="featured" href="#featured" aria-current="true">${zh(lang,'代表作','Featured')} <span>${selected.length}</span></a>
+        <a data-view="atlas" href="#atlas" hidden>${zh(lang,'研究图谱','Atlas')}</a>
         <a data-view="all" href="#all">${zh(lang,'全部论文','All papers')} <span>${papers.length}</span></a>
       </div>
     </div>
     <div class="cards" id="featured">${selected.map(id => paperCard(papers.find(p => p.id===id),lang,file,true)).join('')}</div>
+    <div id="atlas" hidden></div>
     <div id="all">
       <form class="filters" hidden role="search">
         <label class="search">${icon('search')}<input type="search" aria-label="${search}" placeholder="${search}" autocomplete="off"></label>
@@ -305,11 +343,23 @@ function page(lang,file,body,p) {
 <html lang="${lang==='zh'?'zh-CN':'en'}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 ${metadata}
+${p?'':`<script>
+try {
+  if(!location.hash && !location.search && !sessionStorage.getItem('hj.entered') &&
+     !navigator.connection?.saveData && matchMedia('(prefers-reduced-motion:no-preference)').matches) {
+    sessionStorage.setItem('hj.entered','1');
+    document.documentElement.classList.add('premiere');
+  }
+} catch {}
+</script>`}
 <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
 <link rel="icon" href="${rel(file,'assets/images/monogram.svg')}"><link rel="stylesheet" href="${rel(file,'assets/styles/site.css')}"><script defer src="${rel(file,'assets/js/site.js')}"></script>
 <link rel="stylesheet" href="${rel(file,'assets/styles/quick-search.css')}"><script defer src="${rel(file,'assets/js/quick-search.js')}"></script>
 ${p ? `<link rel="stylesheet" href="${rel(file,'assets/styles/paper-detail.css')}"><script defer src="${rel(file,'assets/js/paper-detail.js')}"></script>` : `<link rel="stylesheet" href="${rel(file,'assets/styles/record.css')}"><link rel="stylesheet" href="${rel(file,'assets/styles/stage.css')}"><link rel="stylesheet" href="${rel(file,'assets/styles/gallery.css')}"><script defer src="${rel(file,'assets/js/gallery.js')}"></script><script defer src="${rel(file,'assets/js/runner.js')}"></script><script defer src="${rel(file,'assets/js/duet.js')}"></script><script defer src="${rel(file,'assets/js/motion.js')}"></script>`}
-</head><body${p?'':' class="home"'}><a class="skip" href="#main">${zh(lang,'跳到正文','Skip to content')}</a>${topbar(lang,file,twin,!p)}<main id="main"><div class="flow" aria-hidden="true"></div>${body}</main>
+<link rel="stylesheet" href="${rel(file,'assets/styles/experience.css')}">
+<script defer src="${rel(file,'assets/js/experience.js')}"></script>
+${p?'':`<script defer src="${rel(file,'assets/js/atlas.js')}"></script>`}
+</head><body${p?'':' class="home"'}><a class="skip" href="#main">${zh(lang,'跳到正文','Skip to content')}</a>${topbar(lang,file,twin,!p)}<main id="main"><div class="flow" aria-hidden="true"><div class="planes"><i></i><i></i><i></i><i></i></div></div>${body}</main>
 <footer><div class="container foot">
   <span>© <a href="${rel(file,homePath(lang))}">${zh(lang,'吉昊宇 · Haoyu Ji 个人主页','Haoyu Ji · Academic Homepage')}</a></span>
   <span>${html(profile.affiliation[lang])}</span>
@@ -328,7 +378,7 @@ async function save(file, data) {
 await mkdir(path.join(out,'assets/js'),{recursive:true});
 for (const dir of ['styles','images','papers']) await cp(path.join(root,'assets',dir),path.join(out,'assets',dir),{ recursive:true });
 await optimizeFigures(out);
-for (const name of ['site','motion','runner','duet','paper-detail','quick-search','gallery']) {
+for (const name of ['site','experience','atlas','motion','runner','duet','paper-detail','quick-search','gallery']) {
   const file = 'assets/js/' + name + '.js';
   await save(file, await readFile(path.join(root,file)));
 }
